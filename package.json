@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "serve": "npm ci && node scripts/serve.mjs",
+    "serve": "env -u npm_config_allow_scripts npm ci && node scripts/serve.mjs",
     "lint": "eslint .",
     "typecheck": "tsc",
     "test:e2e": "npm run build && playwright test",
