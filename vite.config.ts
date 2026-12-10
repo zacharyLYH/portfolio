@@ -10,6 +10,9 @@ export default defineConfig({
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
+  preview: {
+    allowedHosts: ["portfolio.bytesbylyh.dev"],
+  },
   build: {
     target: "es2022",
     assetsInlineLimit: 0,
