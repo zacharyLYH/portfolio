@@ -1,0 +1,67 @@
+import { test, expect, type Page } from "@playwright/test";
+
+test.skip(
+  process.platform !== "linux",
+  "visual baselines target the Linux CI image",
+);
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+});
+
+async function waitForTerminal(page: Page, project: string) {
+  if (project === "desktop") {
+    await expect(page.getByRole("region", { name: "Terminal" })).toBeVisible();
+  }
+}
+
+test("welcome matches the approved layout", async ({ page }, info) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: /Hi, I'm Zachary/i }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /Social/ })).toBeVisible();
+  await waitForTerminal(page, info.project.name);
+  await page.evaluate(() => document.fonts.ready);
+
+  await expect(page).toHaveScreenshot("welcome.png");
+});
+
+test("project file view matches the approved layout", async ({ page }, info) => {
+  await page.goto("/");
+  await waitForTerminal(page, info.project.name);
+  await page.getByRole("button", { name: /View projects/ }).click();
+  await expect(page.getByText("Atlas Dashboard", { exact: false }).first()).toBeVisible();
+  await expect(page.locator('pre[data-highlighted="markdown"]')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  await expect(page).toHaveScreenshot("project.png");
+});
+
+test("mail composer matches the approved layout", async ({ page }, info) => {
+  await page.goto("/");
+  await waitForTerminal(page, info.project.name);
+  await page.getByRole("button", { name: /Social/ }).click();
+  await page.evaluate(() => {
+    window.dispatchEvent(
+      new CustomEvent("open-mail", {
+        detail: { to: "leeyihong03@gmail.com" },
+      }),
+    );
+  });
+  await expect(page.getByRole("dialog", { name: "New message" })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  await expect(page).toHaveScreenshot("mail.png");
+});
+
+test.describe("no-js fallback", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("semantic intro matches the approved layout", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+    await expect(page).toHaveScreenshot("nojs.png");
+  });
+});

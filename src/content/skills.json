@@ -1,0 +1,6 @@
+{
+  "languages": ["TypeScript", "JavaScript", "Go", "SQL"],
+  "frontend": ["React", "Vite", "CSS", "accessibility"],
+  "platform": ["Node", "Git", "CI", "performance budgets"],
+  "craft": ["design systems", "technical writing", "mentoring"]
+}

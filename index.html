@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Zachary Lee. Senior Software Engineer building fast, accessible web interfaces."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Zachary Lee · Senior Software Engineer</title>
+    <style>
+      .fallback {
+        box-sizing: border-box;
+        min-height: 100vh;
+        margin: 0;
+        padding: 3rem 1.5rem;
+        background: #1f1f1f;
+        color: #cccccc;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Ubuntu",
+          "Droid Sans", sans-serif;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .fallback a {
+        color: #4daafc;
+      }
+      .fallback h1 {
+        margin: 0.25rem 0 0.5rem;
+        font-size: clamp(2rem, 6vw, 3rem);
+        line-height: 1.1;
+      }
+      .fallback .eyebrow {
+        margin: 0;
+        color: #569cd6;
+        font-family: Menlo, Monaco, "Droid Sans Mono", "Courier New", monospace;
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .fallback .lede {
+        max-width: 42rem;
+        font-size: 1.05rem;
+        color: #9d9d9d;
+      }
+      .fallback nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin: 1.5rem 0 2rem;
+      }
+      .fallback section {
+        max-width: 42rem;
+        margin-top: 2rem;
+      }
+      .fallback h2 {
+        margin-bottom: 0.5rem;
+      }
+      .fallback ul {
+        padding-left: 1.2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <main class="fallback">
+        <p class="eyebrow">Portfolio</p>
+        <h1>Zachary Lee</h1>
+        <p class="lede">
+          Senior Software Engineer focused on fast, accessible interfaces. This portfolio
+          is presented as a code editor; the fallback you are reading needs no JavaScript.
+        </p>
+        <nav aria-label="Portfolio sections">
+          <a href="#projects">Projects</a>
+          <a href="#social">Social</a>
+          <a href="#about">About</a>
+        </nav>
+        <section id="about">
+          <h2>About</h2>
+          <p>
+            Zachary Lee builds thoughtful web tools and cares about performance,
+            clarity, and craft.
+          </p>
+        </section>
+        <section id="projects">
+          <h2>Projects</h2>
+          <ul>
+            <li><strong>Atlas Dashboard</strong> — analytics workspace.</li>
+            <li><strong>Pulse CLI</strong> — developer productivity tool.</li>
+          </ul>
+        </section>
+        <section id="social">
+          <h2>Social</h2>
+          <p>
+            <a href="mailto:leeyihong03@gmail.com">leeyihong03@gmail.com</a>
+            ·
+            <a href="https://github.com/zacharyLYH" target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+          </p>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
