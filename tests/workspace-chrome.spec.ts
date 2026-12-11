@@ -37,12 +37,13 @@ test("tabs open, activate, and close with the x button", async ({ page }) => {
   const explorer = page.getByRole("complementary", { name: "Explorer" });
   await explorer.getByRole("button", { name: /about\.md/ }).click();
 
-  const tab = page.getByRole("tab", { name: "about.md" });
-  await expect(tab).toHaveAttribute("aria-selected", "true");
+  const tabBar = page.getByRole("navigation", { name: "Open editors" });
+  const tab = tabBar.getByRole("button", { name: "about.md", exact: true });
+  await expect(tab).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { name: "About" })).toBeVisible();
 
   await page.getByRole("button", { name: "Close about.md" }).click();
-  await expect(page.getByRole("tab", { name: "about.md" })).toHaveCount(0);
+  await expect(tab).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /Hi, I'm Zachary/i })).toBeVisible();
 
   await page.getByRole("button", { name: "Close README.md" }).click();
@@ -67,6 +68,7 @@ test("global search finds content and opens a file", async ({ page }) => {
 test("status bar shows editor state", async ({ page }) => {
   await page.goto("/");
 
+  await expect(page.getByRole("main", { name: "Editor" })).toBeVisible();
   const status = page.getByRole("contentinfo");
   await expect(status).toContainText("main");
   await expect(status).toContainText("Markdown");

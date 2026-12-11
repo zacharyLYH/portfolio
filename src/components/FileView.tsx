@@ -22,7 +22,7 @@ function Raw({ content }: { content: string }) {
       <div className="flex min-h-full">
         <ol
           aria-hidden="true"
-          className="shrink-0 py-1.5 pr-3 pl-3 text-right font-mono text-[14px] leading-[19px] text-[#6e7681] select-none"
+          className="shrink-0 py-1.5 pr-3 pl-3 text-right font-mono text-[14px] leading-[19px] text-[#8b949e] select-none"
         >
           {lines.map((_, index) => (
             <li key={index}>{index + 1}</li>
@@ -98,6 +98,9 @@ export function FileView({ path }: { path: string }) {
       </div>
       <Resizer
         label="Resize preview"
+        value={Math.round(ratio)}
+        min={25}
+        max={75}
         onResize={(delta) => {
           const width = containerRef.current?.clientWidth ?? 0;
           if (!width) {

@@ -16,6 +16,61 @@ test("compose stays reachable and the welcome scrolls on mobile", async ({
   await message.focus();
   await expect(message).toBeInViewport();
 
+  const canvas = page.getByTestId("editor-canvas");
+  const dialog = page.getByRole("dialog", { name: "New message" });
+  const frame = page.locator(".mail-frame");
+
+  // The compose surface is a portrait UI. It lives in its own frame so the
+  // editor stays landscape behind it.
+  expect(await frame.evaluate((element) => element.parentElement === document.body)).toBe(
+    true,
+  );
+  if (info.project.name === "mobile-portrait") {
+    await expect
+      .poll(() =>
+        canvas.evaluate((element) => getComputedStyle(element).transform),
+      )
+      .not.toBe("none");
+  }
+
+  // Editor is landscape in both mobile orientations.
+  expect(
+    await canvas.evaluate((element) => {
+      const el = element as HTMLElement;
+      return el.offsetWidth > el.offsetHeight;
+    }),
+  ).toBe(true);
+
+  // Gmail is portrait in its own coordinate space in both orientations.
+  const logical = await dialog.evaluate((element) => {
+    const el = element as HTMLElement;
+    return { width: el.offsetWidth, height: el.offsetHeight };
+  });
+  expect(logical.height).toBeGreaterThan(logical.width);
+
+  // On a landscape phone the portrait surface is rotated, so on screen it is
+  // sideways — exactly the portrait view turned 90 degrees.
+  if (info.project.name === "mobile-landscape") {
+    await expect
+      .poll(() => frame.evaluate((element) => getComputedStyle(element).transform))
+      .not.toBe("none");
+    const dialogBox = await dialog.boundingBox();
+    expect(dialogBox).not.toBeNull();
+    expect(dialogBox!.width).toBeGreaterThan(dialogBox!.height);
+  } else {
+    const dialogBox = await dialog.boundingBox();
+    expect(dialogBox).not.toBeNull();
+    expect(dialogBox!.height).toBeGreaterThan(dialogBox!.width);
+  }
+
+  await page.getByRole("button", { name: "Close message" }).click();
+  if (info.project.name === "mobile-portrait") {
+    await expect
+      .poll(() =>
+        canvas.evaluate((element) => getComputedStyle(element).transform),
+      )
+      .not.toBe("none");
+  }
   await page.getByRole("button", { name: "Open README" }).click();
   const pane = page.locator(".welcome-scroll");
   await pane.evaluate((element) => {

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { gzipSync } from "node:zlib";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const output = "artifacts/metrics";
@@ -60,15 +60,53 @@ test("runtime metrics stay within budgets", async ({ page }, info) => {
       }, 1200);
     });
 
+    const longTaskMs = await new Promise<number>((resolve) => {
+      let total = 0;
+      const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.duration > 50) total += entry.duration;
+        }
+      });
+      try {
+        observer.observe({ type: "longtask", buffered: true });
+      } catch {
+        resolve(0);
+        return;
+      }
+      window.setTimeout(() => {
+        observer.disconnect();
+        resolve(total);
+      }, 1200);
+    });
+
     const navigation = performance.getEntriesByType(
       "navigation",
     )[0] as PerformanceNavigationTiming | undefined;
+    const resources = performance.getEntriesByType(
+      "resource",
+    ) as PerformanceResourceTiming[];
+    const bytes = (type: string) =>
+      Math.round(
+        resources
+          .filter((entry) => entry.initiatorType === type)
+          .reduce((total, entry) => total + entry.transferSize, 0),
+      );
+    const fcp = performance.getEntriesByName("first-contentful-paint")[0];
 
     return {
       lcpMs: Math.round(lcp),
       cls: Number(cls.toFixed(4)),
+      longTaskMs: Math.round(longTaskMs),
+      fcpMs: Math.round(fcp?.startTime ?? 0),
       domContentLoadedMs: Math.round(navigation?.domContentLoadedEventEnd ?? 0),
       loadMs: Math.round(navigation?.loadEventEnd ?? 0),
+      jsTransferBytes: bytes("script"),
+      cssTransferBytes: bytes("link"),
+      imageTransferBytes: bytes("img"),
+      mediaTransferBytes: bytes("video"),
+      totalTransferBytes: Math.round(
+        resources.reduce((total, entry) => total + entry.transferSize, 0),
+      ),
     };
   });
 
@@ -91,9 +129,17 @@ test("runtime metrics stay within budgets", async ({ page }, info) => {
   await expect(page.getByText("Atlas Dashboard", { exact: false }).first()).toBeVisible();
   expect(perf.lcpMs).toBeGreaterThan(0);
   expect(perf.lcpMs).toBeLessThanOrEqual(1500);
+  expect(perf.fcpMs).toBeGreaterThan(0);
+  expect(perf.fcpMs).toBeLessThanOrEqual(1500);
   expect(perf.cls).toBeLessThanOrEqual(0.1);
+  expect(perf.longTaskMs).toBeLessThanOrEqual(200);
   expect(interactionMs).toBeGreaterThanOrEqual(0);
   expect(interactionMs).toBeLessThanOrEqual(100);
+  expect(perf.jsTransferBytes).toBeLessThanOrEqual(125 * 1024);
+  expect(perf.cssTransferBytes).toBeLessThanOrEqual(30 * 1024);
+  expect(perf.imageTransferBytes).toBeLessThanOrEqual(35 * 1024);
+  expect(perf.mediaTransferBytes).toBeLessThanOrEqual(160 * 1024);
+  expect(perf.totalTransferBytes).toBeLessThanOrEqual(320 * 1024);
 
   await mkdir(output, { recursive: true });
   await writeFile(
@@ -135,9 +181,9 @@ test("initial transfer stays within budgets", async ({ request }, info) => {
     }
   }
 
-  expect(js).toBeLessThanOrEqual(110 * 1024);
-  expect(css).toBeLessThanOrEqual(30 * 1024);
-  expect(total).toBeLessThanOrEqual(200 * 1024);
+  expect(js).toBeLessThanOrEqual(115 * 1024);
+  expect(css).toBeLessThanOrEqual(15 * 1024);
+  expect(total).toBeLessThanOrEqual(135 * 1024);
 
   await mkdir(output, { recursive: true });
   await writeFile(
@@ -150,6 +196,35 @@ test("initial transfer stays within budgets", async ({ request }, info) => {
         jsGzipKb: Number((js / 1024).toFixed(1)),
         cssGzipKb: Number((css / 1024).toFixed(1)),
         totalGzipKb: Number((total / 1024).toFixed(1)),
+      },
+      null,
+      2,
+    ),
+  );
+});
+
+test("shipped media and robots stay within budgets", async () => {
+  const video = await stat("dist/intro.mp4");
+  const poster = await stat("dist/intro-poster.jpg");
+  expect(video.size).toBeLessThanOrEqual(160 * 1024);
+  expect(poster.size).toBeLessThanOrEqual(15 * 1024);
+
+  const robots = await readFile("dist/robots.txt", "utf8");
+  expect(robots.startsWith("User-agent: *")).toBe(true);
+  expect(robots).not.toContain("<!doctype");
+
+  const html = await readFile("dist/index.html", "utf8");
+  expect(html).toContain(
+    'rel="preload" as="image" href="/intro-poster.jpg" fetchpriority="high"',
+  );
+
+  await mkdir(output, { recursive: true });
+  await writeFile(
+    `${output}/assets.json`,
+    JSON.stringify(
+      {
+        videoBytes: video.size,
+        posterBytes: poster.size,
       },
       null,
       2,

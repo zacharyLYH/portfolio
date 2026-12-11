@@ -18,6 +18,7 @@ export interface Profile {
   role: string;
   tagline: string;
   intro: string;
+  introHighlight: string;
   location: string;
 }
 
@@ -27,6 +28,7 @@ export const profile: Profile = {
   tagline: "Fast interfaces, honest copy, tools that get out of the way.",
   intro:
     "I build thoughtful web products and care about the boring parts: performance, accessibility, and code that the next person can read.",
+  introHighlight: "thoughtful web products",
   location: "Singapore · remote friendly",
 };
 

@@ -364,10 +364,10 @@ const Folder = forwardRef<
       >
         <AccordionPrimitive.Trigger
           className={cn(
-            "flex h-[22px] w-full items-center gap-1 rounded-sm px-1 text-left text-[13px] text-text transition-colors hover:bg-accent coarse:text-[11px]",
+            "flex h-6 w-full items-center gap-1 rounded-sm px-1 text-left text-[13px] text-text transition-colors hover:bg-accent coarse:text-[11px]",
             className,
             {
-              "bg-[#04395e] text-white hover:bg-[#1b4a6e]": isSelected && isSelectable,
+              "bg-[#0b4a7d] text-white hover:bg-[#155c94]": isSelected && isSelectable,
               "cursor-pointer": isSelectable,
               "cursor-not-allowed opacity-50": !isSelectable,
             }
@@ -443,9 +443,9 @@ const File = forwardRef<
         variant="ghost"
         disabled={!isSelectable}
         className={cn(
-          "h-[22px] w-full min-w-0 justify-start gap-1.5 rounded-sm px-1 text-left text-[13px] font-normal text-text transition-colors hover:bg-accent hover:text-text coarse:text-[11px]",
+          "h-6 w-full min-w-0 justify-start gap-1.5 rounded-sm px-1 text-left text-[13px] font-normal text-text transition-colors hover:bg-accent hover:text-text coarse:text-[11px]",
           {
-            "bg-[#04395e] text-white hover:bg-[#1b4a6e] hover:text-white":
+            "bg-[#0b4a7d] text-white hover:bg-[#155c94] hover:text-white":
               isSelected && isSelectable,
           },
           isSelectable ? "cursor-pointer" : "cursor-not-allowed opacity-50",

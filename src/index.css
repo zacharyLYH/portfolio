@@ -4,15 +4,16 @@
 @custom-variant coarse (@media (pointer: coarse));
 
 @theme {
-  --color-shell: #1f1f1f;
-  --color-titlebar: #181818;
-  --color-panel: #181818;
-  --color-panel-2: #2b2b2b;
-  --color-line: #2b2b2b;
-  --color-text: #cccccc;
-  --color-dim: #9d9d9d;
-  --color-faint: #868686;
-  --color-brand: #0078d4;
+  --color-shell: #141414;
+  --color-titlebar: #0f0f0f;
+  --color-panel: #171717;
+  --color-panel-2: #262626;
+  --color-line: #3a3a3a;
+  --color-text: #f0f0f0;
+  --color-dim: #c6c6c6;
+  --color-faint: #a0a0a0;
+  --color-brand: #4daafc;
+  --color-status: #0b5cad;
   --color-comment: #6a9955;
   --color-keyword: #569cd6;
   --color-string: #ce9178;
@@ -48,24 +49,24 @@
 }
 
 :root {
-  --background: #1f1f1f;
-  --foreground: #cccccc;
-  --card: #1f1f1f;
-  --card-foreground: #cccccc;
-  --popover: #1f1f1f;
-  --popover-foreground: #cccccc;
-  --primary: #0078d4;
+  --background: #141414;
+  --foreground: #f0f0f0;
+  --card: #141414;
+  --card-foreground: #f0f0f0;
+  --popover: #171717;
+  --popover-foreground: #f0f0f0;
+  --primary: #0b5cad;
   --primary-foreground: #ffffff;
-  --secondary: #2b2b2b;
-  --secondary-foreground: #cccccc;
-  --muted: #2b2b2b;
-  --muted-foreground: #9d9d9d;
-  --accent: #2a2d2e;
+  --secondary: #262626;
+  --secondary-foreground: #f0f0f0;
+  --muted: #262626;
+  --muted-foreground: #c6c6c6;
+  --accent: #2f3336;
   --accent-foreground: #ffffff;
   --destructive: #f85149;
-  --border: #2b2b2b;
-  --input: #313131;
-  --ring: #0078d4;
+  --border: #3a3a3a;
+  --input: #3a3a3a;
+  --ring: #4daafc;
   --radius: 0.125rem;
   --color-1: oklch(66.2% 0.225 25.9);
   --color-2: oklch(60.4% 0.26 302);
@@ -276,6 +277,16 @@
   place-items: center;
   overflow: hidden;
   background: var(--color-shell);
+  animation: page-fade-in 0.42s ease-out both;
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .editor-canvas {
@@ -346,6 +357,15 @@
   background-image: linear-gradient(100deg, #fff 0%, #bfe4ff 48%, #5cb8ff 100%);
   background-clip: text;
   color: transparent;
+}
+
+/* The welcome pane shrinks when the explorer is open, so the two-column
+   layout keys off the pane's own width, not the viewport. */
+@container welcome (min-width: 38rem) {
+  .welcome-grid {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    align-items: center;
+  }
 }
 
 @container welcome (max-height: 360px) {
@@ -484,12 +504,12 @@
 }
 
 .markdown strong {
-  color: #e7e7e7;
+  color: #ffffff;
   font-weight: 600;
 }
 
 .markdown a {
-  color: #4daafc;
+  color: var(--color-brand);
   text-decoration: none;
 }
 
@@ -500,7 +520,7 @@
 .markdown blockquote {
   margin: 0 0 10px;
   padding: 6px 12px;
-  border-left: 4px solid #616161;
+  border-left: 3px solid var(--color-brand);
   background: var(--color-panel-2);
   color: var(--color-dim);
 }
@@ -509,7 +529,7 @@
   padding: 1px 4px;
   border-radius: 2px;
   background: var(--color-panel-2);
-  color: #d0d0d0;
+  color: #f0f0f0;
   font-family: var(--font-mono);
   font-size: 0.9em;
 }
@@ -547,17 +567,9 @@
   animation: cursor-blink 1.1s steps(1) infinite;
 }
 
-.dino-obstacle {
-  right: -1.5rem;
-  animation: dino-run 2.2s linear infinite;
-}
-
-.dino-obstacle-paused {
-  animation-play-state: paused;
-}
-
-.dino-jump {
-  animation: dino-jump 0.5s ease-out;
+.claude-spinner {
+  display: inline-block;
+  animation: claude-spin 1.1s steps(8) infinite;
 }
 
 @keyframes cursor-blink {
@@ -566,20 +578,20 @@
   }
 }
 
-@keyframes dino-run {
+@keyframes claude-spin {
   to {
-    transform: translateX(-38rem);
-  }
-}
-
-@keyframes dino-jump {
-  50% {
-    transform: translateY(-2.5rem);
+    transform: rotate(360deg);
   }
 }
 
 .rotate-cue-frame {
   display: none;
+}
+
+@property --rainbow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
 }
 
 @media (orientation: portrait) and (max-width: 900px) and (pointer: coarse) {
@@ -597,6 +609,17 @@
     overflow: hidden;
     pointer-events: none;
     white-space: normal;
+    background: conic-gradient(
+      from var(--rainbow-angle),
+      var(--color-1),
+      var(--color-2),
+      var(--color-3),
+      var(--color-4),
+      var(--color-5),
+      var(--color-1)
+    );
+    animation: rainbow-orbit 4.5s linear infinite;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 55%);
   }
 
   .rotate-cue {
@@ -607,24 +630,30 @@
     flex-direction: column;
     align-items: center;
     gap: 0.45rem;
-    padding: 1.4rem 1.4rem 1.5rem;
+    padding: 1.25rem 1.3rem 1.3rem;
     border: 1px solid rgb(255 255 255 / 14%);
-    border-radius: 0.75rem;
-    background: rgb(24 24 24 / 94%);
-    box-shadow:
-      0 20px 60px rgb(0 0 0 / 55%),
-      inset 0 1px 0 rgb(255 255 255 / 8%);
+    border-radius: 0.78rem;
+    background: rgb(24 24 24 / 96%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%);
     color: #fff;
     text-align: center;
     backdrop-filter: blur(8px);
   }
 
-  .rotate-cue-icon {
-    width: 2.25rem;
-    height: 2.25rem;
+  .rotate-cue-phone-wrap {
+    display: grid;
+    width: 3.7rem;
+    height: 3.7rem;
+    place-items: center;
     margin-bottom: 0.15rem;
-    color: var(--color-dim);
-    animation: cue-spin 6s linear infinite;
+  }
+
+  .rotate-cue-phone {
+    width: 1.8rem;
+    height: 3.1rem;
+    color: #e8e8e8;
+    transform-origin: center;
+    animation: cue-phone-tilt 3.4s ease-in-out infinite;
   }
 
   .rotate-cue-title {
@@ -635,11 +664,40 @@
   }
 
   .rotate-cue-sub {
-    max-width: 24ch;
+    max-width: 25ch;
     font-size: 0.8rem;
     line-height: 1.4;
-    color: rgb(255 255 255 / 62%);
+    color: rgb(255 255 255 / 68%);
     white-space: normal;
+  }
+
+  .rotate-cue-lock {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid rgb(255 255 255 / 12%);
+    text-align: left;
+    font-size: 0.68rem;
+    line-height: 1.35;
+    color: rgb(255 255 255 / 55%);
+  }
+
+  .rotate-cue-lock strong {
+    color: rgb(255 255 255 / 82%);
+    font-weight: 600;
+  }
+
+  .rotate-cue-lock-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    border-radius: 0.55rem;
+    background-image: url("/icons/orientation-lock.png");
+    background-position: center;
+    background-size: cover;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
   }
 
   .keyboard-open .rotate-cue-frame,
@@ -648,21 +706,73 @@
   }
 }
 
-@keyframes cue-spin {
+@keyframes rainbow-orbit {
   to {
-    transform: rotate(360deg);
+    --rainbow-angle: 360deg;
   }
 }
 
+@keyframes cue-phone-tilt {
+  0%,
+  16% {
+    transform: rotate(0deg);
+  }
+  52%,
+  78% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+
 .mail-composer {
-  bottom: calc(1rem + var(--keyboard-inset, 0px));
-  max-height: calc(100dvh - var(--keyboard-inset, 0px) - 2rem);
+  bottom: calc(1rem + 1.375rem + var(--keyboard-inset, 0px));
+  max-height: calc(100dvh - 1.375rem - 2rem - var(--keyboard-inset, 0px));
   overflow-y: auto;
 }
 
-@media (orientation: portrait) and (max-width: 900px) {
+/* While composing, don't let a link hover-card float over the compose card. */
+.mail-open [data-slot="hover-card-content"] {
+  display: none;
+}
+
+/* The compose surface is a portrait UI. On a landscape phone we rotate the
+   whole surface so it looks exactly like the portrait view, just sideways. */
+.mail-frame {
+  display: contents;
+}
+
+/* Mobile invariant: the editor is always landscape and the compose card is
+   always portrait in its own coordinate space. */
+@media (pointer: coarse) {
   .mail-composer {
+    width: min(22rem, calc(100vw - 2rem), calc(100dvh - 7rem));
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+  .mail-frame {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 50;
+    display: block;
+    width: 100dvh;
+    height: 100dvw;
+    transform: translate(-50%, -50%) rotate(-90deg);
+    transform-origin: center;
+    pointer-events: none;
+  }
+
+  .mail-frame .mail-composer {
+    position: absolute;
     right: 1rem;
+    bottom: calc(1rem + 1.375rem + var(--keyboard-inset, 0px));
+    width: min(22rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem - 1.375rem - var(--keyboard-inset, 0px));
+    pointer-events: auto;
   }
 }
 
@@ -676,7 +786,7 @@
     transition-duration: 0.001ms !important;
   }
 
-  .rotate-cue-icon,
+  .rotate-cue-phone,
   .editor-cursor {
     animation: none;
   }

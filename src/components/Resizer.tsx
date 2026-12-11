@@ -6,11 +6,17 @@ export function Resizer({
   onResize,
   className,
   orientation = "vertical",
+  value = 50,
+  min = 0,
+  max = 100,
 }: {
   label: string;
   onResize: (delta: number) => void;
   className?: string;
   orientation?: "vertical" | "horizontal";
+  value?: number;
+  min?: number;
+  max?: number;
 }) {
   const last = useRef(0);
   const horizontal = orientation === "horizontal";
@@ -20,6 +26,9 @@ export function Resizer({
       role="separator"
       aria-orientation={orientation}
       aria-label={label}
+      aria-valuenow={value}
+      aria-valuemin={min}
+      aria-valuemax={max}
       tabIndex={0}
       onPointerDown={(event) => {
         last.current = horizontal ? event.clientY : event.clientX;

@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { LineShadowText } from "@/components/ui/line-shadow-text";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
+import { Highlighter } from "./ui/highlighter";
 import { VideoIntro } from "./VideoIntro";
 import { profile, quickActions, recentPaths } from "@/data/portfolio";
 
@@ -10,12 +11,32 @@ function fileName(path: string): string {
   return path.split("/").pop() ?? path;
 }
 
+function Intro() {
+  const [before, after] = profile.intro.split(profile.introHighlight);
+  if (after === undefined) return profile.intro;
+  return (
+    <>
+      {before}
+      <Highlighter
+        action="highlight"
+        color="rgba(77, 170, 252, 0.28)"
+        iterations={1}
+        strokeWidth={2}
+        animationDuration={900}
+      >
+        {profile.introHighlight}
+      </Highlighter>
+      {after}
+    </>
+  );
+}
+
 export function Welcome({ onOpen }: { onOpen: (path: string) => void }) {
   return (
     <div className="welcome-scroll scroll-area relative min-h-0 flex-1 overflow-y-auto">
       <div aria-hidden="true" className="welcome-aurora" />
       <div className="welcome-inner relative mx-auto w-full max-w-[46rem] px-6 py-5 sm:px-8 sm:py-8">
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_16rem] sm:items-center">
+        <div className="welcome-grid grid gap-4">
           <div className="min-w-0">
             <header className="flex items-start gap-3">
               <div
@@ -47,7 +68,7 @@ export function Welcome({ onOpen }: { onOpen: (path: string) => void }) {
               {profile.tagline}
             </p>
             <p className="welcome-intro mt-1.5 max-w-[38rem] text-[13px] leading-relaxed text-dim coarse:text-[11px]">
-              {profile.intro}
+              <Intro />
             </p>
           </div>
 

@@ -1,5 +1,15 @@
 import { test, expect } from "@playwright/test";
 
+test("page fades in on mount", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "checked once on desktop");
+
+  await page.goto("/");
+  await expect(page.locator(".app-host")).toHaveCSS(
+    "animation-name",
+    "page-fade-in",
+  );
+});
+
 test("welcome identifies Zachary and links to core content", async ({ page }) => {
   await page.goto("/");
 
@@ -58,4 +68,34 @@ test("python files highlight and link out safely", async ({ page }) => {
   const status = page.getByRole("link", { name: /status\.example\.com/ });
   await expect(status).toBeVisible();
   await expect(status).toHaveAttribute("target", "_blank");
+});
+
+test("intro video autoplays once and offers a replay", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "video is checked on desktop");
+
+  await page.goto("/");
+  const video = page.locator("video");
+  await expect(video).toBeVisible();
+  expect(await video.evaluate((element) => (element as HTMLVideoElement).autoplay)).toBe(true);
+  expect(await video.evaluate((element) => (element as HTMLVideoElement).loop)).toBe(false);
+  expect(await video.evaluate((element) => (element as HTMLVideoElement).muted)).toBe(true);
+  await expect
+    .poll(() => video.evaluate((element) => (element as HTMLVideoElement).currentTime))
+    .toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "Unmute intro video" }).click();
+  expect(await video.evaluate((element) => (element as HTMLVideoElement).muted)).toBe(false);
+  await expect(
+    page.getByRole("button", { name: "Mute intro video" }),
+  ).toBeVisible();
+
+  await video.evaluate((element) => {
+    (element as HTMLVideoElement).currentTime = 7.9;
+  });
+  await expect.poll(() => video.evaluate((element) => (element as HTMLVideoElement).ended)).toBe(true);
+  const replay = page.getByRole("button", { name: "Replay intro video" });
+  await expect(replay).toBeVisible();
+
+  await replay.click();
+  await expect.poll(() => video.evaluate((element) => (element as HTMLVideoElement).paused)).toBe(false);
 });

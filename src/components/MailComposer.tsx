@@ -1,4 +1,5 @@
 import { type FocusEvent, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,7 +53,7 @@ export function MailComposer() {
     return () => window.removeEventListener("keydown", onKey);
   }, [to]);
 
-  if (!to) {
+  if (!to || typeof document === "undefined") {
     return null;
   }
 
@@ -69,12 +70,13 @@ export function MailComposer() {
     window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
   };
 
-  return (
-    <section
-      role="dialog"
-      aria-label="New message"
-      className="mail-composer absolute right-4 bottom-4 z-50 flex w-[min(24rem,calc(100%_-_2rem))] flex-col overflow-hidden rounded-xl border border-black/10 bg-white text-[#202124] shadow-[0_18px_50px_rgb(0_0_0/45%)]"
-    >
+  return createPortal(
+    <div className="mail-frame">
+      <section
+        role="dialog"
+        aria-label="New message"
+        className="mail-composer fixed right-4 z-50 flex w-[min(24rem,calc(100%_-_2rem))] flex-col overflow-hidden rounded-xl border border-black/10 bg-white text-[#202124] shadow-[0_18px_50px_rgb(0_0_0/45%)]"
+      >
       <header className="flex items-center justify-between bg-[#f2f6fc] px-4 py-2.5">
         <h2 className="text-[13px] font-medium">New Message</h2>
         <Button
@@ -155,6 +157,8 @@ export function MailComposer() {
           <Trash2 aria-hidden="true" className="size-4" />
         </Button>
       </footer>
-    </section>
+      </section>
+    </div>,
+    document.body,
   );
 }

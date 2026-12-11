@@ -3,10 +3,10 @@ import { Highlight, type PrismTheme } from "prism-react-renderer";
 import { ExternalLink } from "./ExternalLink";
 
 const theme: PrismTheme = {
-  plain: { color: "#cccccc" },
+  plain: { color: "#f0f0f0" },
   styles: [
     { types: ["comment", "prolog", "doctype", "cdata"], style: { color: "#6a9955" } },
-    { types: ["punctuation"], style: { color: "#cccccc" } },
+    { types: ["punctuation"], style: { color: "#f0f0f0" } },
     { types: ["property", "tag", "symbol", "deleted"], style: { color: "#9cdcfe" } },
     { types: ["boolean", "number"], style: { color: "#b5cea8" } },
     {
@@ -32,7 +32,7 @@ function linkify(text: string): ReactNode[] {
       <ExternalLink
         key={index}
         href={part.startsWith("http") ? part : `mailto:${part}`}
-        className="text-[#4daafc] underline-offset-2 hover:underline"
+        className="text-brand underline-offset-2 hover:underline"
       >
         {part}
       </ExternalLink>
@@ -62,7 +62,7 @@ export default function Code({
         >
           {tokens.map((line, lineIndex) => (
             <div key={lineIndex} {...getLineProps({ line })} className="table-row">
-              <span className="table-cell w-8 pr-3 text-right text-[#6e7681] select-none">
+              <span className="table-cell w-8 pr-3 text-right text-[#8b949e] select-none">
                 {lineIndex + 1}
               </span>
               <span className="table-cell break-words whitespace-pre-wrap">

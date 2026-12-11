@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { Terminal } from "@/components/ui/terminal";
 import { OfflineDinoGame } from "./OfflineDinoGame";
 import { Resizer } from "./Resizer";
 import { TerminalClaudeSession } from "./TerminalClaudeSession";
@@ -19,6 +18,16 @@ const fileCommands: Record<string, string> = {
   projects: "projects/atlas-dashboard.md",
   social: "social.ts",
 };
+
+function outputTone(entry: Entry): string {
+  const name = entry.command.replace(/^\//, "").toLowerCase();
+  if (entry.output.startsWith("Unknown")) return "text-[#f85149]";
+  if (entry.output.startsWith("Opening")) return "text-[#7ee787]";
+  if (entry.command === "^C") return "text-[#7ee787]";
+  if (name === "whoami") return "text-[#9cdcfe]";
+  if (name === "help") return "text-[#dcdcaa]";
+  return "text-dim";
+}
 
 const baseRecommendations: Recommendation[] = [
   { command: "readme", description: "Return to the welcome page" },
@@ -52,17 +61,36 @@ export default function TerminalPanel({
       ? []
       : baseRecommendations.filter((item) => item.command.startsWith(filter));
 
-  const transcript = [
-    ...history.map(({ command: entered, output }) =>
-      output ? `$ ${entered}\n${output}` : `$ ${entered}`,
-    ),
-    "$",
-  ].join("\n");
-
   useEffect(() => {
-    const output = outputRef.current?.querySelector("code");
+    const output = outputRef.current;
     if (output) output.scrollTop = output.scrollHeight;
   }, [history]);
+
+  useEffect(() => {
+    if (mode !== "shell") return;
+
+    const focusTerminal = (event: globalThis.KeyboardEvent) => {
+      if (
+        event.key !== "/" ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        document.querySelector('[role="dialog"]')
+      ) {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) {
+        return;
+      }
+      event.preventDefault();
+      commandInputRef.current?.focus();
+      setCommand((current) => `${current}/`);
+    };
+
+    window.addEventListener("keydown", focusTerminal);
+    return () => window.removeEventListener("keydown", focusTerminal);
+  }, [mode]);
 
   useEffect(() => {
     activeOptionRef.current?.scrollIntoView({ block: "nearest" });
@@ -92,10 +120,8 @@ export default function TerminalPanel({
     }
     if (input === "claude" || input === "dino") {
       setHistory((current) => [...current, { command: entered, output: "" }]);
-      if (input === "claude") {
-        previousHeightRef.current = height;
-        setHeight(360);
-      }
+      previousHeightRef.current = height;
+      setHeight(input === "claude" ? 360 : 320);
       setMode(input);
       return;
     }
@@ -149,6 +175,9 @@ export default function TerminalPanel({
       <Resizer
         orientation="horizontal"
         label="Resize terminal"
+        value={height}
+        min={120}
+        max={460}
         onResize={(delta) =>
           setHeight((current) => Math.min(460, Math.max(120, current + delta)))
         }
@@ -171,14 +200,32 @@ export default function TerminalPanel({
               role="log"
               aria-label="Command history"
               onClick={() => commandInputRef.current?.focus()}
-              className="min-h-0 flex-1 cursor-text"
+              className="scroll-area min-h-0 flex-1 cursor-text overflow-y-auto"
             >
-              <Terminal
-                sequence={false}
-                className="min-h-0 max-h-none w-full max-w-none flex-1 overflow-auto rounded-sm border-line bg-shell [&>pre]:m-0 [&>pre]:p-2 [&_*]:font-mono [&_*]:text-[12px] coarse:[&_*]:text-[11px] [&_code]:whitespace-pre-wrap [&_pre]:whitespace-pre-wrap"
-              >
-                {transcript}
-              </Terminal>
+              <pre className="m-0 min-h-0 w-full rounded-sm border border-line bg-shell p-2 font-mono text-[12px] leading-5 whitespace-pre-wrap coarse:text-[11px]">
+                {history.map((entry, index) => (
+                  <div key={index} className="whitespace-pre-wrap">
+                    <div>
+                      <span className="text-brand">$</span>{" "}
+                      <span
+                        className={
+                          entry.command === "^C"
+                            ? "text-[#f85149]"
+                            : "text-[#9cdcfe]"
+                        }
+                      >
+                        {entry.command}
+                      </span>
+                    </div>
+                    {entry.output ? (
+                      <div className={outputTone(entry)}>{entry.output}</div>
+                    ) : null}
+                  </div>
+                ))}
+                <div>
+                  <span className="text-brand">$</span>
+                </div>
+              </pre>
             </div>
             <form
               onSubmit={submit}
@@ -227,7 +274,6 @@ export default function TerminalPanel({
                 aria-controls={
                   suggestions.length ? "terminal-recommendations" : undefined
                 }
-                aria-expanded={suggestions.length > 0}
                 autoComplete="off"
                 spellCheck={false}
                 value={command}
@@ -237,7 +283,7 @@ export default function TerminalPanel({
                 }}
                 onKeyDown={handleInputKeyDown}
                 placeholder="type / to browse commands"
-                className="terminal-command-input min-w-0 flex-1 bg-transparent text-text outline-none placeholder:text-faint"
+                className="terminal-command-input min-w-0 flex-1 bg-transparent text-[#9cdcfe] outline-none placeholder:text-faint"
               />
             </form>
           </>

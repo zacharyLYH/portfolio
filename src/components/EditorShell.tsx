@@ -130,8 +130,7 @@ function TabStrip({
   onClose: (path: string) => void;
 }) {
   return (
-    <div
-      role="tablist"
+    <nav
       aria-label="Open editors"
       className="scroll-area flex h-[35px] shrink-0 items-stretch overflow-x-auto border-b border-line bg-titlebar"
     >
@@ -157,8 +156,7 @@ function TabStrip({
           >
             <Button
               variant="ghost"
-              role="tab"
-              aria-selected={active}
+              aria-current={active ? "page" : undefined}
               title={label}
               onClick={() => onSelect(path)}
               className={cn(
@@ -178,7 +176,7 @@ function TabStrip({
               title={`Close ${label}`}
               onClick={() => onClose(path)}
               className={cn(
-                "mr-1 size-4 rounded-sm hover:bg-white/15",
+                "mr-0.5 size-6 rounded-sm hover:bg-white/15",
                 active ? "text-text" : "text-transparent group-hover:text-dim",
               )}
             >
@@ -187,7 +185,7 @@ function TabStrip({
           </div>
         );
       })}
-    </div>
+    </nav>
   );
 }
 
@@ -310,6 +308,9 @@ export function EditorShell() {
             )}
             <Resizer
               label="Resize explorer"
+              value={explorerWidth}
+              min={160}
+              max={360}
               onResize={(delta) =>
                 setExplorerWidth((width) =>
                   Math.min(360, Math.max(160, width + delta)),
@@ -318,7 +319,7 @@ export function EditorShell() {
             />
           </>
         ) : null}
-        <section
+        <main
           aria-label="Editor"
           className="flex min-w-0 flex-1 flex-col bg-shell"
         >
@@ -346,7 +347,7 @@ export function EditorShell() {
               <TerminalPanel onOpen={openFile} />
             </Suspense>
           ) : null}
-        </section>
+        </main>
       </div>
 
       <StatusBar language={languageFor(activePath)} />

@@ -36,6 +36,15 @@ test("rotate cue appears only in narrow portrait", async ({ page }, info) => {
   const cue = page.locator(".rotate-cue");
   if (info.project.name === "mobile-portrait") {
     await expect(cue).toBeVisible();
+    await expect(page.locator(".rotate-cue-phone")).toHaveCSS(
+      "animation-name",
+      "cue-phone-tilt",
+    );
+    await expect(page.locator(".rotate-cue-frame")).toHaveCSS(
+      "animation-name",
+      "rainbow-orbit",
+    );
+    await expect(page.getByText(/Portrait Orientation Lock/)).toBeVisible();
   } else {
     await expect(cue).toBeHidden();
   }
