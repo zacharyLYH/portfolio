@@ -1,6 +1,6 @@
 import { GitBranch, Wifi } from "lucide-react";
 
-export function StatusBar({ language }: { language: string }) {
+export function StatusBar({ editorLanguage }: { editorLanguage: string }) {
   return (
     <footer className="flex h-[22px] shrink-0 items-center justify-between gap-2 bg-status px-1 text-[12px] text-white coarse:text-[10px]">
       <div className="flex min-w-0 items-center">
@@ -19,7 +19,7 @@ export function StatusBar({ language }: { language: string }) {
         <span className="px-1.5">UTF-8</span>
         <span className="hidden px-1.5 sm:inline">LF</span>
         <span className="border-l border-white/25 px-1.5 font-medium">
-          {language}
+          {editorLanguage}
         </span>
       </div>
     </footer>

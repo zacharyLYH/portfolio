@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-type Obstacle = { x: number; width: number; height: number; variant: number };
+type CactusObstacle = {
+  x: number;
+  width: number;
+  height: number;
+  variant: number;
+};
 
 const DINO_WIDTH = 36;
 const DINO_HEIGHT = 38;
@@ -70,51 +75,117 @@ function drawDino(
   );
 }
 
-function stem(
+function drawCactusStem(
   context: CanvasRenderingContext2D,
-  x: number,
-  ground: number,
-  height: number,
-  leftArm: boolean,
-  rightArm: boolean,
+  stemX: number,
+  groundY: number,
+  stemHeight: number,
+  hasLeftArm: boolean,
+  hasRightArm: boolean,
 ) {
-  const unit = 3;
-  const top = ground - height;
-  context.fillRect(x, top, unit, height);
+  const pixelUnit = 3;
+  const stemTop = groundY - stemHeight;
+  context.fillRect(stemX, stemTop, pixelUnit, stemHeight);
 
-  if (leftArm) {
-    const armY = top + Math.round(height * 0.4);
-    context.fillRect(x - unit * 3, armY, unit * 3, unit);
-    context.fillRect(x - unit * 3, armY - unit * 2, unit, unit * 2);
+  if (hasLeftArm) {
+    const leftArmY = stemTop + Math.round(stemHeight * 0.4);
+    context.fillRect(stemX - pixelUnit * 3, leftArmY, pixelUnit * 3, pixelUnit);
+    context.fillRect(
+      stemX - pixelUnit * 3,
+      leftArmY - pixelUnit * 2,
+      pixelUnit,
+      pixelUnit * 2,
+    );
   }
-  if (rightArm) {
-    const armY = top + Math.round(height * 0.55);
-    context.fillRect(x + unit, armY, unit * 3, unit);
-    context.fillRect(x + unit * 3, armY - unit * 3, unit, unit * 3);
+  if (hasRightArm) {
+    const rightArmY = stemTop + Math.round(stemHeight * 0.55);
+    context.fillRect(stemX + pixelUnit, rightArmY, pixelUnit * 3, pixelUnit);
+    context.fillRect(
+      stemX + pixelUnit * 3,
+      rightArmY - pixelUnit * 3,
+      pixelUnit,
+      pixelUnit * 3,
+    );
   }
 }
 
 function drawCactus(
   context: CanvasRenderingContext2D,
-  obstacle: Obstacle,
-  ground: number,
+  cactusObstacle: CactusObstacle,
+  groundY: number,
 ) {
-  const x = obstacle.x;
-  const unit = 3;
+  const cactusX = cactusObstacle.x;
+  const pixelUnit = 3;
   context.fillStyle = "#5f9e70";
 
-  if (obstacle.variant === 0) {
-    stem(context, x + unit, ground, obstacle.height, true, true);
-  } else if (obstacle.variant === 1) {
-    stem(context, x + unit * 2, ground, obstacle.height, true, false);
-    stem(context, x + unit * 5, ground, obstacle.height - 9, false, true);
-  } else if (obstacle.variant === 2) {
-    stem(context, x + unit * 3, ground, obstacle.height, false, true);
-    stem(context, x + unit * 6, ground, obstacle.height - 5, true, false);
+  if (cactusObstacle.variant === 0) {
+    drawCactusStem(
+      context,
+      cactusX + pixelUnit,
+      groundY,
+      cactusObstacle.height,
+      true,
+      true,
+    );
+  } else if (cactusObstacle.variant === 1) {
+    drawCactusStem(
+      context,
+      cactusX + pixelUnit * 2,
+      groundY,
+      cactusObstacle.height,
+      true,
+      false,
+    );
+    drawCactusStem(
+      context,
+      cactusX + pixelUnit * 5,
+      groundY,
+      cactusObstacle.height - 9,
+      false,
+      true,
+    );
+  } else if (cactusObstacle.variant === 2) {
+    drawCactusStem(
+      context,
+      cactusX + pixelUnit * 3,
+      groundY,
+      cactusObstacle.height,
+      false,
+      true,
+    );
+    drawCactusStem(
+      context,
+      cactusX + pixelUnit * 6,
+      groundY,
+      cactusObstacle.height - 5,
+      true,
+      false,
+    );
   } else {
-    stem(context, x + unit, ground, obstacle.height - 6, true, false);
-    stem(context, x + unit * 4, ground, obstacle.height, true, true);
-    stem(context, x + unit * 7, ground, obstacle.height - 10, false, true);
+    drawCactusStem(
+      context,
+      cactusX + pixelUnit,
+      groundY,
+      cactusObstacle.height - 6,
+      true,
+      false,
+    );
+    drawCactusStem(
+      context,
+      cactusX + pixelUnit * 4,
+      groundY,
+      cactusObstacle.height,
+      true,
+      true,
+    );
+    drawCactusStem(
+      context,
+      cactusX + pixelUnit * 7,
+      groundY,
+      cactusObstacle.height - 10,
+      false,
+      true,
+    );
   }
 }
 
@@ -155,23 +226,23 @@ function drawCloud(
   context.fillRect(x + unit, y + unit, unit * 2, unit);
 }
 
-type GameState = {
-  width: number;
-  height: number;
-  ground: number;
-  y: number;
-  velocity: number;
-  speed: number;
-  distance: number;
-  spawnIn: number;
-  obstacles: Obstacle[];
-  score: number;
-  highScore: number;
-  gameOver: boolean;
-  frame: number;
+type DinoGameState = {
+  canvasWidth: number;
+  canvasHeight: number;
+  groundY: number;
+  heightAboveGround: number;
+  verticalVelocity: number;
+  scrollSpeed: number;
+  distanceTravelled: number;
+  distanceUntilNextSpawn: number;
+  cactusObstacles: CactusObstacle[];
+  currentScore: number;
+  bestScore: number;
+  isGameOver: boolean;
+  legAnimationFrame: number;
 };
 
-const storedHighScore = () => {
+const readStoredHighScore = () => {
   try {
     return Number(window.localStorage.getItem("portfolio:dino-high-score")) || 0;
   } catch {
@@ -179,43 +250,55 @@ const storedHighScore = () => {
   }
 };
 
-function createGameState(): GameState {
+function createInitialDinoGameState(): DinoGameState {
   return {
-    width: 0,
-    height: 0,
-    ground: 0,
-    y: 0,
-    velocity: 0,
-    speed: START_SPEED,
-    distance: 0,
-    spawnIn: 460,
-    obstacles: [],
-    score: 0,
-    highScore: storedHighScore(),
-    gameOver: false,
-    frame: 0,
+    canvasWidth: 0,
+    canvasHeight: 0,
+    groundY: 0,
+    heightAboveGround: 0,
+    verticalVelocity: 0,
+    scrollSpeed: START_SPEED,
+    distanceTravelled: 0,
+    distanceUntilNextSpawn: 460,
+    cactusObstacles: [],
+    currentScore: 0,
+    bestScore: readStoredHighScore(),
+    isGameOver: false,
+    legAnimationFrame: 0,
   };
 }
 
-function makeObstacle(x: number): Obstacle {
-  const variant = Math.floor(Math.random() * 4);
-  const widths = [12, 21, 26, 30];
-  const heights = [27, 39, 34, 24];
-  return { x, width: widths[variant], height: heights[variant], variant };
+function makeCactusObstacle(cactusStartX: number): CactusObstacle {
+  const cactusVariant = Math.floor(Math.random() * 4);
+  const cactusWidths = [12, 21, 26, 30];
+  const cactusHeights = [27, 39, 34, 24];
+  return {
+    x: cactusStartX,
+    width: cactusWidths[cactusVariant],
+    height: cactusHeights[cactusVariant],
+    variant: cactusVariant,
+  };
 }
 
-export function OfflineDinoGame({ onExit }: { onExit: () => void }) {
-  const [score, setScore] = useState(0);
-  const [highScore, setHighScore] = useState(0);
-  const [gameOver, setGameOver] = useState(false);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const stateRef = useRef<GameState>(createGameState());
-  const actionRef = useRef<() => void>(() => {});
+export function OfflineDinoGame({
+  onExitGame,
+}: {
+  onExitGame: () => void;
+}) {
+  const [initialGameState] = useState(createInitialDinoGameState);
+  const [displayedScore, setDisplayedScore] = useState(0);
+  const [displayedBestScore, setDisplayedBestScore] = useState(
+    initialGameState.bestScore,
+  );
+  const [isGameOver, setIsGameOver] = useState(false);
+  const gameCanvasRef = useRef<HTMLCanvasElement>(null);
+  const gameWrapperRef = useRef<HTMLDivElement>(null);
+  const gameStateRef = useRef(initialGameState);
+  const jumpOrRestartRef = useRef<() => void>(() => {});
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const wrapper = wrapperRef.current;
+    const canvas = gameCanvasRef.current;
+    const wrapper = gameWrapperRef.current;
     if (!canvas || !wrapper) return;
 
     const context = canvas.getContext("2d");
@@ -230,10 +313,10 @@ export function OfflineDinoGame({ onExit }: { onExit: () => void }) {
       canvas.style.height = `${rect.height}px`;
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const state = stateRef.current;
-      state.width = rect.width;
-      state.height = rect.height;
-      state.ground = rect.height - GROUND_OFFSET;
+      const gameState = gameStateRef.current;
+      gameState.canvasWidth = rect.width;
+      gameState.canvasHeight = rect.height;
+      gameState.groundY = rect.height - GROUND_OFFSET;
     };
 
     const observer = new ResizeObserver(resize);
@@ -244,76 +327,87 @@ export function OfflineDinoGame({ onExit }: { onExit: () => void }) {
     let previous = performance.now();
 
     const loop = (now: number) => {
-      const state = stateRef.current;
+      const gameState = gameStateRef.current;
       const delta = Math.min((now - previous) / 1000, 0.05);
       previous = now;
 
-      if (!state.gameOver) {
-        state.frame += delta * 12;
-        state.speed = Math.min(MAX_SPEED, state.speed + delta * 11);
-        state.distance += state.speed * delta;
-        state.velocity -= GRAVITY * delta;
-        state.y = Math.max(0, state.y + state.velocity * delta);
-        if (state.y === 0) state.velocity = 0;
+      if (!gameState.isGameOver) {
+        gameState.legAnimationFrame += delta * 12;
+        gameState.scrollSpeed = Math.min(MAX_SPEED, gameState.scrollSpeed + delta * 11);
+        gameState.distanceTravelled += gameState.scrollSpeed * delta;
+        gameState.verticalVelocity -= GRAVITY * delta;
+        gameState.heightAboveGround = Math.max(0, gameState.heightAboveGround + gameState.verticalVelocity * delta);
+        if (gameState.heightAboveGround === 0) gameState.verticalVelocity = 0;
 
-        state.spawnIn -= state.speed * delta;
-        if (state.spawnIn <= 0) {
-          state.obstacles.push(makeObstacle(state.width + 24));
-          state.spawnIn =
-            170 + Math.random() * 230 + (state.speed - START_SPEED) * 0.6;
+        gameState.distanceUntilNextSpawn -= gameState.scrollSpeed * delta;
+        if (gameState.distanceUntilNextSpawn <= 0) {
+          gameState.cactusObstacles.push(
+            makeCactusObstacle(gameState.canvasWidth + 24),
+          );
+          gameState.distanceUntilNextSpawn =
+            170 + Math.random() * 230 + (gameState.scrollSpeed - START_SPEED) * 0.6;
         }
 
-        state.obstacles = state.obstacles.filter((obstacle) => {
-          obstacle.x -= state.speed * delta;
-          return obstacle.x + obstacle.width > -10;
-        });
+        gameState.cactusObstacles = gameState.cactusObstacles.filter(
+          (cactusObstacle) => {
+            cactusObstacle.x -= gameState.scrollSpeed * delta;
+            return cactusObstacle.x + cactusObstacle.width > -10;
+          },
+        );
 
-        const dinoBox = {
+        const dinoHitBox = {
           left: DINO_LEFT + 4,
           right: DINO_LEFT + DINO_WIDTH - 5,
-          top: state.ground - DINO_HEIGHT - state.y + 4,
-          bottom: state.ground - state.y - 3,
+          top:
+            gameState.groundY - DINO_HEIGHT - gameState.heightAboveGround + 4,
+          bottom: gameState.groundY - gameState.heightAboveGround - 3,
         };
 
-        for (const obstacle of state.obstacles) {
-          const box = {
-            left: obstacle.x + 2,
-            right: obstacle.x + obstacle.width - 2,
-            top: state.ground - obstacle.height + 3,
-            bottom: state.ground,
+        for (const cactusObstacle of gameState.cactusObstacles) {
+          const obstacleHitBox = {
+            left: cactusObstacle.x + 2,
+            right: cactusObstacle.x + cactusObstacle.width - 2,
+            top: gameState.groundY - cactusObstacle.height + 3,
+            bottom: gameState.groundY,
           };
           if (
-            dinoBox.left < box.right &&
-            dinoBox.right > box.left &&
-            dinoBox.top < box.bottom &&
-            dinoBox.bottom > box.top
+            dinoHitBox.left < obstacleHitBox.right &&
+            dinoHitBox.right > obstacleHitBox.left &&
+            dinoHitBox.top < obstacleHitBox.bottom &&
+            dinoHitBox.bottom > obstacleHitBox.top
           ) {
-            state.gameOver = true;
-            if (state.score > state.highScore) {
-              state.highScore = state.score;
+            gameState.isGameOver = true;
+            if (gameState.currentScore > gameState.bestScore) {
+              gameState.bestScore = gameState.currentScore;
               try {
                 window.localStorage.setItem(
                   "portfolio:dino-high-score",
-                  String(state.score),
+                  String(gameState.currentScore),
                 );
               } catch {
                 // Private browsing can reject storage.
               }
             }
-            setGameOver(true);
-            setHighScore(state.highScore);
+            setIsGameOver(true);
+            setDisplayedBestScore(gameState.bestScore);
             break;
           }
         }
 
-        const nextScore = Math.floor(state.distance / 18);
-        if (nextScore !== state.score) {
-          state.score = nextScore;
-          setScore(nextScore);
+        const nextDisplayedScore = Math.floor(
+          gameState.distanceTravelled / 18,
+        );
+        if (nextDisplayedScore !== gameState.currentScore) {
+          gameState.currentScore = nextDisplayedScore;
+          setDisplayedScore(nextDisplayedScore);
         }
       }
 
-      const { width, height, ground } = state;
+      const {
+        canvasWidth: width,
+        canvasHeight: height,
+        groundY: ground,
+      } = gameState;
 
       const sky = context.createLinearGradient(0, 0, 0, height);
       sky.addColorStop(0, "#141414");
@@ -330,7 +424,7 @@ export function OfflineDinoGame({ onExit }: { onExit: () => void }) {
         context,
         width,
         ground,
-        state.distance * 0.06,
+        gameState.distanceTravelled * 0.06,
         190,
         Math.min(54, ground * 0.42),
         "#1d1d1d",
@@ -339,7 +433,7 @@ export function OfflineDinoGame({ onExit }: { onExit: () => void }) {
         context,
         width,
         ground,
-        state.distance * 0.12 + 90,
+        gameState.distanceTravelled * 0.12 + 90,
         130,
         Math.min(34, ground * 0.26),
         "#262626",
@@ -347,7 +441,7 @@ export function OfflineDinoGame({ onExit }: { onExit: () => void }) {
 
       for (let index = 0; index < 4; index += 1) {
         const span = width + 160;
-        const raw = width * (0.15 + index * 0.27) - state.distance * 0.04;
+        const raw = width * (0.15 + index * 0.27) - gameState.distanceTravelled * 0.04;
         const cloudX = ((raw % span) + span) % span - 80;
         drawCloud(
           context,
@@ -365,25 +459,25 @@ export function OfflineDinoGame({ onExit }: { onExit: () => void }) {
       context.stroke();
 
       context.fillStyle = "#3a3a3a";
-      for (let x = -(state.distance % 46); x < width; x += 46) {
+      for (let x = -(gameState.distanceTravelled % 46); x < width; x += 46) {
         context.fillRect(Math.round(x), ground + 5, 9, 1);
         context.fillRect(Math.round(x + 22), ground + 9, 4, 1);
       }
 
-      for (const obstacle of state.obstacles) {
-        drawCactus(context, obstacle, ground);
+      for (const cactusObstacle of gameState.cactusObstacles) {
+        drawCactus(context, cactusObstacle, ground);
       }
 
-      const legFrame = state.gameOver
+      const dinoLegFrame = gameState.isGameOver
         ? 0
-        : state.y > 0
+        : gameState.heightAboveGround > 0
           ? 2
-          : Math.abs(Math.floor(state.frame)) % 2;
+          : Math.abs(Math.floor(gameState.legAnimationFrame)) % 2;
       drawDino(
         context,
         DINO_LEFT,
-        ground - DINO_HEIGHT - state.y,
-        legFrame,
+        ground - DINO_HEIGHT - gameState.heightAboveGround,
+        dinoLegFrame,
       );
 
       animation = requestAnimationFrame(loop);
@@ -397,81 +491,81 @@ export function OfflineDinoGame({ onExit }: { onExit: () => void }) {
     };
   }, []);
 
-  const resetGame = useCallback(() => {
-    const state = stateRef.current;
-    state.y = 0;
-    state.velocity = 0;
-    state.speed = START_SPEED;
-    state.distance = 0;
-    state.spawnIn = 460;
-    state.obstacles = [];
-    state.score = 0;
-    state.gameOver = false;
-    setScore(0);
-    setGameOver(false);
+  const resetDinoGame = useCallback(() => {
+    const gameState = gameStateRef.current;
+    gameState.heightAboveGround = 0;
+    gameState.verticalVelocity = 0;
+    gameState.scrollSpeed = START_SPEED;
+    gameState.distanceTravelled = 0;
+    gameState.distanceUntilNextSpawn = 460;
+    gameState.cactusObstacles = [];
+    gameState.currentScore = 0;
+    gameState.isGameOver = false;
+    setDisplayedScore(0);
+    setIsGameOver(false);
   }, []);
 
-  const act = useCallback(() => {
-    const state = stateRef.current;
-    if (state.gameOver) {
-      resetGame();
+  const jumpOrRestart = useCallback(() => {
+    const gameState = gameStateRef.current;
+    if (gameState.isGameOver) {
+      resetDinoGame();
       return;
     }
-    if (state.y === 0) {
-      state.velocity = JUMP_VELOCITY;
+    if (gameState.heightAboveGround === 0) {
+      gameState.verticalVelocity = JUMP_VELOCITY;
     }
-  }, [resetGame]);
+  }, [resetDinoGame]);
 
   useEffect(() => {
-    actionRef.current = act;
-  }, [act]);
+    jumpOrRestartRef.current = jumpOrRestart;
+  }, [jumpOrRestart]);
 
   useEffect(() => {
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.ctrlKey && event.key.toLowerCase() === "c") {
-        event.preventDefault();
-        event.stopPropagation();
-        onExit();
+    const handleGameKeyDown = (keyboardEvent: globalThis.KeyboardEvent) => {
+      if (keyboardEvent.ctrlKey && keyboardEvent.key.toLowerCase() === "c") {
+        keyboardEvent.preventDefault();
+        keyboardEvent.stopPropagation();
+        onExitGame();
         return;
       }
-      if (event.code === "Space" || event.code === "ArrowUp") {
-        event.preventDefault();
-        actionRef.current();
+      if (keyboardEvent.code === "Space" || keyboardEvent.code === "ArrowUp") {
+        keyboardEvent.preventDefault();
+        jumpOrRestartRef.current();
       }
     };
 
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [onExit]);
-
-  useEffect(() => {
-    setHighScore(stateRef.current.highScore);
-  }, []);
+    window.addEventListener("keydown", handleGameKeyDown, true);
+    return () => window.removeEventListener("keydown", handleGameKeyDown, true);
+  }, [onExitGame]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 font-mono text-[11px] text-text">
       <div className="flex items-center justify-between text-[10px] tracking-[0.14em] uppercase">
         <span className="text-dim">Offline runner</span>
         <span className="flex items-center gap-3 tabular-nums">
-          <span className="text-faint">HI {String(highScore).padStart(3, "0")}</span>
-          <span className="text-text">{String(score).padStart(3, "0")}</span>
+          <span className="text-faint">
+            HI {String(displayedBestScore).padStart(3, "0")}
+          </span>
+          <span className="text-text">
+            {String(displayedScore).padStart(3, "0")}
+          </span>
         </span>
       </div>
 
       <div
-        ref={wrapperRef}
-        onClick={act}
+        ref={gameWrapperRef}
+        onClick={jumpOrRestart}
         className="relative min-h-0 flex-1 cursor-pointer overflow-hidden rounded-sm border border-line bg-[#101010]"
       >
-        <canvas ref={canvasRef} className="block" aria-hidden="true" />
-        {gameOver ? (
+        <canvas ref={gameCanvasRef} className="block" aria-hidden="true" />
+        {isGameOver ? (
           <div className="absolute inset-0 grid place-items-center bg-[#101010]/80">
             <div className="text-center">
               <p className="text-[13px] font-semibold tracking-[0.18em] text-[#f85149]">
                 GAME OVER
               </p>
               <p className="mt-1 text-[10px] text-dim">
-                Score {score} · space to restart
+                Score {displayedScore} · space to restart
               </p>
             </div>
           </div>
@@ -490,14 +584,14 @@ export function OfflineDinoGame({ onExit }: { onExit: () => void }) {
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
-            onClick={act}
+            onClick={jumpOrRestart}
             className="rounded-sm border border-line px-2 py-1 text-text transition-colors hover:border-brand hover:text-white"
           >
-            {gameOver ? "Restart" : "Jump"}
+            {isGameOver ? "Restart" : "Jump"}
           </button>
           <button
             type="button"
-            onClick={onExit}
+            onClick={onExitGame}
             className="rounded-sm border border-line px-2 py-1 text-faint transition-colors hover:border-[#f85149] hover:text-white"
           >
             Quit

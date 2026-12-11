@@ -1,59 +1,62 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 
-const INTRO_VIDEO_SRC = "/intro.mp4";
-const INTRO_POSTER = "/intro-poster.jpg";
-const INTRO_CAPTIONS = "/intro.vtt";
+const INTRO_VIDEO_SOURCE = "/intro.mp4";
+const INTRO_POSTER_PATH = "/intro-poster.jpg";
+const INTRO_CAPTIONS_PATH = "/intro.vtt";
 
 export function VideoIntro() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [source, setSource] = useState<string | null>(null);
-  const [playing, setPlaying] = useState(
+  const introVideoRef = useRef<HTMLVideoElement>(null);
+  const [videoSource, setVideoSource] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(
     () =>
       typeof window === "undefined" ||
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const [muted, setMuted] = useState(true);
-  const [ended, setEnded] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+  const [hasEnded, setHasEnded] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setTimeout(() => setSource(INTRO_VIDEO_SRC), 400);
-    return () => window.clearTimeout(id);
+    const autoplayTimerId = window.setTimeout(
+      () => setVideoSource(INTRO_VIDEO_SOURCE),
+      400,
+    );
+    return () => window.clearTimeout(autoplayTimerId);
   }, []);
 
   useEffect(() => {
-    if (!source) return;
-    void videoRef.current?.play().catch(() => {});
-  }, [source]);
+    if (!videoSource) return;
+    void introVideoRef.current?.play().catch(() => setIsPlaying(false));
+  }, [videoSource]);
 
-  const toggleSound = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    const nextMuted = !muted;
-    video.muted = nextMuted;
-    setMuted(nextMuted);
-    if (!nextMuted) void video.play().catch(() => {});
+  const toggleMuted = () => {
+    const introVideo = introVideoRef.current;
+    if (!introVideo) return;
+    const nextMutedState = !isMuted;
+    introVideo.muted = nextMutedState;
+    setIsMuted(nextMutedState);
+    if (!nextMutedState) void introVideo.play().catch(() => {});
   };
 
-  const toggle = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (!source) {
-      setSource(INTRO_VIDEO_SRC);
-      setPlaying(true);
+  const togglePlayback = () => {
+    const introVideo = introVideoRef.current;
+    if (!introVideo) return;
+    if (!videoSource) {
+      setVideoSource(INTRO_VIDEO_SOURCE);
+      setIsPlaying(true);
       return;
     }
-    if (ended) {
-      video.currentTime = 0;
-      setEnded(false);
-      void video.play();
+    if (hasEnded) {
+      introVideo.currentTime = 0;
+      setHasEnded(false);
+      void introVideo.play();
       return;
     }
-    if (video.paused) {
-      void video.play();
+    if (introVideo.paused) {
+      void introVideo.play();
     } else {
-      video.pause();
+      introVideo.pause();
     }
   };
 
@@ -63,23 +66,30 @@ export function VideoIntro() {
       className="group relative aspect-video w-full max-w-[18rem] overflow-hidden rounded-xl border border-line bg-panel-2 shadow-[0_12px_30px_rgb(0_0_0/35%)]"
     >
       <video
-        ref={videoRef}
-        src={source ?? undefined}
-        poster={INTRO_POSTER}
+        ref={introVideoRef}
+        src={videoSource ?? undefined}
+        poster={INTRO_POSTER_PATH}
         className="size-full object-cover"
         autoPlay
-        muted={muted}
+        muted={isMuted}
         playsInline
         preload="metadata"
-        onLoadedData={(event) => setPlaying(!event.currentTarget.paused)}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
+        onLoadedData={(loadedEvent) =>
+          setIsPlaying(!loadedEvent.currentTarget.paused)
+        }
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
         onEnded={() => {
-          setPlaying(false);
-          setEnded(true);
+          setIsPlaying(false);
+          setHasEnded(true);
         }}
       >
-        <track kind="captions" src={INTRO_CAPTIONS} srcLang="en" label="English" />
+        <track
+          kind="captions"
+          src={INTRO_CAPTIONS_PATH}
+          srcLang="en"
+          label="English"
+        />
       </video>
       <div
         aria-hidden="true"
@@ -87,11 +97,11 @@ export function VideoIntro() {
       />
       <button
         type="button"
-        onClick={toggle}
+        onClick={togglePlayback}
         aria-label={
-          ended
+          hasEnded
             ? "Replay intro video"
-            : playing
+            : isPlaying
               ? "Pause intro video"
               : "Play intro video"
         }
@@ -99,32 +109,32 @@ export function VideoIntro() {
       >
         <span
           className={`grid size-9 place-items-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-sm transition-all duration-200 ${
-            playing
+            isPlaying
               ? "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
               : "opacity-100"
           }`}
         >
-          {ended ? (
+          {hasEnded ? (
             <RotateCcw aria-hidden="true" className="size-4" />
-          ) : playing ? (
+          ) : isPlaying ? (
             <Pause aria-hidden="true" className="size-4 fill-current" />
           ) : (
             <Play aria-hidden="true" className="ml-0.5 size-4 fill-current" />
           )}
         </span>
       </button>
-      {source ? (
+      {videoSource ? (
         <button
           type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            toggleSound();
+          onClick={(clickEvent) => {
+            clickEvent.stopPropagation();
+            toggleMuted();
           }}
-          aria-label={muted ? "Unmute intro video" : "Mute intro video"}
-          title={muted ? "Unmute intro video" : "Mute intro video"}
+          aria-label={isMuted ? "Unmute intro video" : "Mute intro video"}
+          title={isMuted ? "Unmute intro video" : "Mute intro video"}
           className="absolute right-2 bottom-2 z-10 grid size-7 place-items-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80"
         >
-          {muted ? (
+          {isMuted ? (
             <VolumeX aria-hidden="true" className="size-3.5" />
           ) : (
             <Volume2 aria-hidden="true" className="size-3.5" />

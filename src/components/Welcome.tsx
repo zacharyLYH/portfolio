@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LineShadowText } from "@/components/ui/line-shadow-text";
@@ -5,49 +6,56 @@ import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
 import { Highlighter } from "./ui/highlighter";
 import { VideoIntro } from "./VideoIntro";
-import { profile, quickActions, recentPaths } from "@/data/portfolio";
+import {
+  resumeDownloadHref,
+  resumeFileName,
+} from "@/data/content";
+import {
+  portfolioProfile,
+  recentlyOpenedPaths,
+  welcomeQuickActions,
+} from "@/data/portfolio";
+import { fileNameOf } from "@/lib/file-type";
 
-function fileName(path: string): string {
-  return path.split("/").pop() ?? path;
+function IntroWithHighlights() {
+  return portfolioProfile.intro.map((introSegment, segmentIndex) => {
+    if (introSegment.highlight === "underline") {
+      return (
+        <Highlighter
+          key={segmentIndex}
+          action="underline"
+          color="#FF9800"
+          iterations={1}
+          strokeWidth={2}
+          animationDuration={900}
+        >
+          {introSegment.text}
+        </Highlighter>
+      );
+    }
+    if (introSegment.highlight === "marker") {
+      return (
+        <Highlighter
+          key={segmentIndex}
+          action="highlight"
+          color="rgba(77, 170, 252, 0.35)"
+          iterations={2}
+          padding={3}
+          animationDuration={900}
+        >
+          {introSegment.text}
+        </Highlighter>
+      );
+    }
+    return <Fragment key={segmentIndex}>{introSegment.text}</Fragment>;
+  });
 }
 
-function Intro() {
-  const highlight = "actually ships";
-  const [before, rest] = profile.intro.split(profile.introHighlight);
-  if (rest === undefined) return profile.intro;
-  const [middle, after] = rest.split(highlight);
-  return (
-    <>
-      {before}
-      <Highlighter
-        action="underline"
-        color="#FF9800"
-        iterations={1}
-        strokeWidth={2}
-        animationDuration={900}
-      >
-        {profile.introHighlight}
-      </Highlighter>
-      {middle}
-      {after !== undefined ? (
-        <>
-          <Highlighter
-            action="highlight"
-            color="rgba(77, 170, 252, 0.35)"
-            iterations={2}
-            padding={3}
-            animationDuration={900}
-          >
-            {highlight}
-          </Highlighter>
-          {after}
-        </>
-      ) : null}
-    </>
-  );
-}
-
-export function Welcome({ onOpen }: { onOpen: (path: string) => void }) {
+export function Welcome({
+  onOpenFile,
+}: {
+  onOpenFile: (filePath: string) => void;
+}) {
   return (
     <div className="welcome-scroll scroll-area relative min-h-0 flex-1 overflow-y-auto">
       <div aria-hidden="true" className="welcome-aurora" />
@@ -57,7 +65,7 @@ export function Welcome({ onOpen }: { onOpen: (path: string) => void }) {
             <header className="flex items-start gap-3">
               <div
                 role="img"
-                aria-label="Zachary Lee"
+                aria-label={portfolioProfile.name}
                 className="flex size-10 shrink-0 items-center justify-center rounded-md border border-line bg-panel-2 text-xl"
               >
                 👨‍💻
@@ -69,26 +77,27 @@ export function Welcome({ onOpen }: { onOpen: (path: string) => void }) {
                 <h1 className="welcome-title mt-0.5 text-[26px] leading-tight font-semibold text-white coarse:text-[21px]">
                   Hi, I&apos;m{" "}
                   <LineShadowText shadowColor="#0b5d9c">
-                    {profile.name}
+                    {portfolioProfile.name}
                   </LineShadowText>
                   .
                 </h1>
                 <p className="mt-0.5 text-[13px] text-dim coarse:text-[11px]">
-                  {profile.role} <span className="text-faint">·</span>{" "}
-                  {profile.location}
+                  {portfolioProfile.role}{" "}
+                  <span className="text-faint">·</span>{" "}
+                  {portfolioProfile.location}
                 </p>
               </div>
             </header>
 
             <p className="welcome-tagline mt-4 text-[14px] leading-relaxed text-text coarse:text-[12px]">
-              {profile.tagline}
+              {portfolioProfile.tagline}
             </p>
             <p className="welcome-intro mt-1.5 max-w-[38rem] text-[13px] leading-relaxed text-dim coarse:text-[11px]">
-              <Intro />
+              <IntroWithHighlights />
             </p>
             <a
-              href="/resume.pdf"
-              download="Zachary-Lee-Resume.pdf"
+              href={resumeDownloadHref}
+              download={resumeFileName}
               className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-2 px-3 py-1.5 font-mono text-[11px] text-text transition-colors hover:border-[#4daafc] hover:text-white focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 coarse:text-[10px]"
             >
               Download resume
@@ -103,10 +112,10 @@ export function Welcome({ onOpen }: { onOpen: (path: string) => void }) {
 
         <nav aria-label="Welcome actions" className="welcome-actions mt-4">
           <ul className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-2">
-            {quickActions.map((action) => (
-              <li key={action.path} className="min-w-0">
+            {welcomeQuickActions.map((quickAction) => (
+              <li key={quickAction.path} className="min-w-0">
                 <ShimmerButton
-                  onClick={() => onOpen(action.path)}
+                  onClick={() => onOpenFile(quickAction.path)}
                   borderRadius="16px"
                   background="#242424"
                   shimmerColor="#4daafc"
@@ -115,8 +124,11 @@ export function Welcome({ onOpen }: { onOpen: (path: string) => void }) {
                   className="h-full w-full flex-col items-start justify-start gap-0.5 border-line px-3 py-2.5 text-left whitespace-normal"
                 >
                   <span className="flex w-full items-center gap-2 text-[13px] font-normal text-text coarse:text-[11px]">
-                    <FileTypeIcon path={action.path} className="size-3.5" />
-                    {action.label}
+                    <FileTypeIcon
+                      filePath={quickAction.path}
+                      className="size-3.5"
+                    />
+                    {quickAction.label}
                     <span
                       aria-hidden="true"
                       className="ml-auto text-faint transition group-hover:text-[#4daafc]"
@@ -125,7 +137,7 @@ export function Welcome({ onOpen }: { onOpen: (path: string) => void }) {
                     </span>
                   </span>
                   <span className="text-[11px] leading-snug font-normal text-faint coarse:text-[9px]">
-                    {action.description}
+                    {quickAction.description}
                   </span>
                 </ShimmerButton>
               </li>
@@ -142,23 +154,23 @@ export function Welcome({ onOpen }: { onOpen: (path: string) => void }) {
           </h2>
           <Card className="mt-1.5 gap-0 overflow-hidden rounded-lg border-line py-0 shadow-none">
             <ul>
-              {recentPaths.map((path) => (
+              {recentlyOpenedPaths.map((recentFilePath) => (
                 <li
-                  key={path}
+                  key={recentFilePath}
                   className="border-b border-line last:border-b-0"
                 >
                   <Button
                     variant="ghost"
-                    onClick={() => onOpen(path)}
+                    onClick={() => onOpenFile(recentFilePath)}
                     className="h-auto w-full justify-start gap-2 rounded-none px-3 py-1.5 text-left hover:bg-panel-2"
                   >
-                    <FileTypeIcon path={path} />
+                    <FileTypeIcon filePath={recentFilePath} />
                     <span className="truncate font-mono text-[12px] font-normal text-text coarse:text-[10px]">
-                      {fileName(path)}
+                      {fileNameOf(recentFilePath)}
                     </span>
                     <span className="truncate font-mono text-[12px] font-normal text-faint coarse:text-[10px]">
-                      {path.includes("/")
-                        ? path.split("/").slice(0, -1).join("/")
+                      {recentFilePath.includes("/")
+                        ? recentFilePath.split("/").slice(0, -1).join("/")
                         : "workspace"}
                     </span>
                   </Button>

@@ -1,21 +1,22 @@
 import { useEffect, useState } from "react";
 
-export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(
+export function useMediaQuery(mediaQuery: string): boolean {
+  const [queryMatches, setQueryMatches] = useState(
     () =>
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
-      window.matchMedia(query).matches,
+      window.matchMedia(mediaQuery).matches,
   );
 
   useEffect(() => {
-    const media = window.matchMedia(query);
-    const update = () => setMatches(media.matches);
+    const mediaQueryList = window.matchMedia(mediaQuery);
+    const syncQueryMatches = () => setQueryMatches(mediaQueryList.matches);
 
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, [query]);
+    syncQueryMatches();
+    mediaQueryList.addEventListener("change", syncQueryMatches);
+    return () =>
+      mediaQueryList.removeEventListener("change", syncQueryMatches);
+  }, [mediaQuery]);
 
-  return matches;
+  return queryMatches;
 }

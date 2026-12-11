@@ -1,134 +1,154 @@
-import { contentPaths } from "./content";
+import { portfolioFilePaths, portfolioPaths } from "./content";
 
-export interface FileNode {
+interface PortfolioFileNode {
   kind: "file";
   name: string;
   path: string;
 }
 
-export interface FolderNode {
+interface PortfolioFolderNode {
   kind: "folder";
   name: string;
   path: string;
-  children: TreeNode[];
+  children: PortfolioTreeNode[];
 }
 
-export type TreeNode = FileNode | FolderNode;
+export type PortfolioTreeNode = PortfolioFileNode | PortfolioFolderNode;
 
-export interface Profile {
+interface IntroHighlightSegment {
+  text: string;
+  highlight?: "underline" | "marker";
+}
+
+interface PortfolioProfile {
   name: string;
+  title: string;
+  company: string;
+  city: string;
   role: string;
   tagline: string;
-  intro: string;
-  introHighlight: string;
+  intro: IntroHighlightSegment[];
   location: string;
 }
 
-export const profile: Profile = {
+const profileIdentity = {
   name: "Zachary Lee",
-  role: "Senior Software Engineer at Grab",
-  tagline: "Product-minded engineer building AI-native products.",
-  intro:
-    "I'm more of the guy who spots a common problem I or other people keep hitting, then goes and finds a technical solution for it. Turning ambiguous ideas into something that actually ships is the fun part for me.",
-  introHighlight: "ambiguous ideas",
-  location: "Kuala Lumpur, MY · remote friendly",
+  title: "Senior Software Engineer",
+  company: "Grab",
+  city: "Kuala Lumpur",
 };
 
-const pathOrder = [
-  "README.md",
-  "about.md",
-  "experience/senior-software-engineer-grab.md",
-  "experience/backend-software-engineer-grab.md",
-  "experience/full-stack-software-engineer-accenture.md",
-  "projects/burrow-ai.md",
-  "projects/blurt.md",
-  "projects/internet-use.md",
-  "projects/point-n-tell-ui.md",
-  "projects/localhost-ai.md",
-  "community/radical-thinkers.md",
-  "community/asb-aitkl-hackathon.md",
-  "community/aws-certified.md",
-  "community/google-workspace-hackathon.md",
-  "skills.json",
-  "social.ts",
-  "resume.pdf",
-];
+export const portfolioProfile: PortfolioProfile = {
+  ...profileIdentity,
+  role: `${profileIdentity.title} at ${profileIdentity.company}`,
+  tagline: "Product-minded engineer building AI-native products.",
+  intro: [
+    {
+      text: "I'm more of the guy who spots a common problem I or other people keep hitting, then goes and finds a technical solution for it. Turning ",
+    },
+    { text: "ambiguous ideas", highlight: "underline" },
+    { text: " into something that " },
+    { text: "actually ships", highlight: "marker" },
+    { text: " is the fun part for me." },
+  ],
+  location: `${profileIdentity.city}, MY · remote friendly`,
+};
 
-function byPath(a: string, b: string): number {
-  const position = (path: string) => {
-    const index = pathOrder.indexOf(path);
-    return index === -1 ? pathOrder.length : index;
+const portfolioPathOrder: readonly string[] = Object.values(portfolioPaths);
+
+function compareByPortfolioOrder(
+  firstFilePath: string,
+  secondFilePath: string,
+): number {
+  const pathPosition = (filePath: string) => {
+    const pathIndex = portfolioPathOrder.indexOf(filePath);
+    return pathIndex === -1 ? portfolioPathOrder.length : pathIndex;
   };
-  const difference = position(a) - position(b);
-  return difference !== 0 ? difference : a.localeCompare(b);
+  const orderDifference =
+    pathPosition(firstFilePath) - pathPosition(secondFilePath);
+  return orderDifference !== 0
+    ? orderDifference
+    : firstFilePath.localeCompare(secondFilePath);
 }
 
-export function buildTree(paths: string[]): TreeNode[] {
-  const root: TreeNode[] = [];
+function buildPortfolioTree(filePaths: string[]): PortfolioTreeNode[] {
+  const rootTreeNodes: PortfolioTreeNode[] = [];
 
-  for (const path of [...paths].sort(byPath)) {
-    const parts = path.split("/");
-    let level = root;
-    let current = "";
+  for (const filePath of [...filePaths].sort(compareByPortfolioOrder)) {
+    const pathSegments = filePath.split("/");
+    let treeLevel = rootTreeNodes;
+    let ancestorPath = "";
 
-    for (const [index, part] of parts.entries()) {
-      current = current ? `${current}/${part}` : part;
+    for (const [segmentIndex, pathSegment] of pathSegments.entries()) {
+      ancestorPath = ancestorPath
+        ? `${ancestorPath}/${pathSegment}`
+        : pathSegment;
 
-      if (index === parts.length - 1) {
-        level.push({ kind: "file", name: part, path: current });
+      if (segmentIndex === pathSegments.length - 1) {
+        treeLevel.push({
+          kind: "file",
+          name: pathSegment,
+          path: ancestorPath,
+        });
         break;
       }
 
-      let folder = level.find(
-        (node): node is FolderNode =>
-          node.kind === "folder" && node.name === part,
+      let existingFolder = treeLevel.find(
+        (candidateNode): candidateNode is PortfolioFolderNode =>
+          candidateNode.kind === "folder" &&
+          candidateNode.name === pathSegment,
       );
 
-      if (!folder) {
-        folder = { kind: "folder", name: part, path: current, children: [] };
-        level.push(folder);
+      if (!existingFolder) {
+        existingFolder = {
+          kind: "folder",
+          name: pathSegment,
+          path: ancestorPath,
+          children: [],
+        };
+        treeLevel.push(existingFolder);
       }
 
-      level = folder.children;
+      treeLevel = existingFolder.children;
     }
   }
 
-  return root;
+  return rootTreeNodes;
 }
 
-export const tree = buildTree(contentPaths);
+export const portfolioTree = buildPortfolioTree(portfolioFilePaths);
 
-export interface QuickAction {
+interface WelcomeQuickAction {
   label: string;
   description: string;
   path: string;
 }
 
-export const quickActions: QuickAction[] = [
+export const welcomeQuickActions: WelcomeQuickAction[] = [
   {
     label: "View projects",
     description: "Check out what I do for fun",
-    path: "projects/burrow-ai.md",
+    path: portfolioPaths.burrowAi,
   },
   {
     label: "Read about me",
     description: "Nitty gritty about me",
-    path: "about.md",
+    path: portfolioPaths.about,
   },
   {
     label: "Community",
     description: "My community contributions",
-    path: "community/radical-thinkers.md",
+    path: portfolioPaths.radicalThinkers,
   },
   {
     label: "Social",
     description: "Get in contact with me",
-    path: "social.ts",
+    path: portfolioPaths.social,
   },
 ];
 
-export const recentPaths = [
-  "projects/burrow-ai.md",
-  "experience/senior-software-engineer-grab.md",
-  "skills.json",
+export const recentlyOpenedPaths = [
+  portfolioPaths.burrowAi,
+  portfolioPaths.seniorSoftwareEngineer,
+  portfolioPaths.skills,
 ];

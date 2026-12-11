@@ -1,21 +1,19 @@
 import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
-import { files } from "@/data/content";
+import {
+  fileContentsByPath,
+  portfolioPaths,
+  resumeDownloadHref,
+  resumeFileName,
+} from "@/data/content";
+import { isMarkdown, prismLanguage } from "@/lib/file-type";
 import { FileTypeIcon } from "./FileTypeIcon";
 import { Markdown } from "./Markdown";
 import { Resizer } from "./Resizer";
 
 const Code = lazy(() => import("./Code"));
 
-const languages: Record<string, string> = {
-  ts: "typescript",
-  tsx: "typescript",
-  json: "json",
-  py: "python",
-  md: "markdown",
-};
-
-function Raw({ content }: { content: string }) {
-  const lines = content.replace(/\n$/, "").split("\n");
+function RawSource({ fileContent }: { fileContent: string }) {
+  const sourceLines = fileContent.replace(/\n$/, "").split("\n");
 
   return (
     <div className="scroll-area min-h-0 flex-1 overflow-auto">
@@ -24,12 +22,12 @@ function Raw({ content }: { content: string }) {
           aria-hidden="true"
           className="shrink-0 py-1.5 pr-3 pl-3 text-right font-mono text-[14px] leading-[19px] text-[#8b949e] select-none"
         >
-          {lines.map((_, index) => (
-            <li key={index}>{index + 1}</li>
+          {sourceLines.map((_, lineIndex) => (
+            <li key={lineIndex}>{lineIndex + 1}</li>
           ))}
         </ol>
         <pre className="min-w-0 flex-1 px-3 py-1.5 font-mono text-[14px] leading-[19px] break-words whitespace-pre-wrap text-text">
-          {content}
+          {fileContent}
         </pre>
       </div>
     </div>
@@ -37,114 +35,124 @@ function Raw({ content }: { content: string }) {
 }
 
 function Pane({
-  path,
-  label,
+  filePath,
+  paneLabel,
+  paneAction,
   children,
 }: {
-  path: string;
-  label: string;
+  filePath: string;
+  paneLabel: string;
+  paneAction?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section
-      aria-label={label}
-      className="flex min-h-0 min-w-0 flex-1 flex-col"
+      aria-label={paneLabel}
+      className="flex min-h-0 min-w-0 flex-1 flex-col bg-shell"
     >
       <div className="flex h-[22px] shrink-0 items-center gap-1 border-b border-line px-3 text-[12px] text-dim coarse:text-[11px]">
-        <FileTypeIcon path={path} className="size-3.5" />
-        <span className="truncate">{path}</span>
+        <FileTypeIcon filePath={filePath} className="size-3.5" />
+        <span className="truncate">{filePath}</span>
         <span aria-hidden="true" className="text-faint">
           ›
         </span>
-        <span className="shrink-0 text-text">{label}</span>
+        <span className="shrink-0 text-text">{paneLabel}</span>
+        {paneAction ? <div className="ml-auto shrink-0">{paneAction}</div> : null}
       </div>
       {children}
     </section>
   );
 }
 
-function PdfView({ path }: { path: string }) {
+function PdfView({ filePath }: { filePath: string }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-shell">
-      <div className="flex h-[22px] shrink-0 items-center gap-1 border-b border-line px-3 text-[12px] text-dim coarse:text-[11px]">
-        <FileTypeIcon path={path} className="size-3.5" />
-        <span className="truncate">{path}</span>
-        <span aria-hidden="true" className="text-faint">
-          ›
-        </span>
-        <span className="shrink-0 text-text">Preview</span>
+    <Pane
+      filePath={filePath}
+      paneLabel="Preview"
+      paneAction={
         <a
-          href={`/${path}`}
-          download={path === "resume.pdf" ? "Zachary-Lee-Resume.pdf" : path}
-          className="ml-auto rounded-full border border-line px-2 py-0.5 font-mono text-[10px] text-brand transition-colors hover:border-[#4daafc] hover:text-white"
+          href={resumeDownloadHref}
+          download={resumeFileName}
+          className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] text-brand transition-colors hover:border-[#4daafc] hover:text-white"
         >
           Download
         </a>
-      </div>
+      }
+    >
       <iframe
-        src={`/${path}`}
+        src={resumeDownloadHref}
         title="Resume PDF"
         className="min-h-0 w-full flex-1 bg-white"
       />
-    </div>
+    </Pane>
   );
 }
 
-export function FileView({ path }: { path: string }) {
-  const content = files[path] ?? "This file has no content yet.";
-  const extension = path.split(".").pop() ?? "";
-  const language = languages[extension];
-  const markdown = extension === "md";
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [ratio, setRatio] = useState(50);
+export function FileView({ filePath }: { filePath: string }) {
+  const fileContent =
+    fileContentsByPath[filePath] ?? "This file has no content yet.";
+  const prismLanguageName = prismLanguage(filePath);
+  const showsMarkdownPreview = isMarkdown(filePath);
+  const splitContainerRef = useRef<HTMLDivElement>(null);
+  const [sourcePaneWidthPercent, setSourcePaneWidthPercent] = useState(50);
 
-  if (path === "resume.pdf") {
-    return <PdfView path={path} />;
+  if (filePath === portfolioPaths.resume) {
+    return <PdfView filePath={filePath} />;
   }
 
-  const source = language ? (
-    <Suspense fallback={<Raw content={content} />}>
-      <Code code={content} language={language} />
+  const sourceView = prismLanguageName ? (
+    <Suspense fallback={<RawSource fileContent={fileContent} />}>
+      <Code sourceCode={fileContent} prismLanguageName={prismLanguageName} />
     </Suspense>
   ) : (
-    <Raw content={content} />
+    <RawSource fileContent={fileContent} />
   );
 
-  if (!markdown) {
+  if (!showsMarkdownPreview) {
     return (
       <div className="flex min-h-0 flex-1 flex-col bg-shell">
-        <Pane path={path} label="Source">
-          {source}
+        <Pane filePath={filePath} paneLabel="Source">
+          {sourceView}
         </Pane>
       </div>
     );
   }
 
   return (
-    <div ref={containerRef} className="flex min-h-0 flex-1 bg-shell">
-      <div style={{ flex: `0 0 ${ratio}%` }} className="flex min-h-0 min-w-0">
-        <Pane path={path} label="Source">
-          {source}
+    <div ref={splitContainerRef} className="flex min-h-0 flex-1 bg-shell">
+      <div
+        style={{ flex: `0 0 ${sourcePaneWidthPercent}%` }}
+        className="flex min-h-0 min-w-0"
+      >
+        <Pane filePath={filePath} paneLabel="Source">
+          {sourceView}
         </Pane>
       </div>
       <Resizer
-        label="Resize preview"
-        value={Math.round(ratio)}
-        min={25}
-        max={75}
-        onResize={(delta) => {
-          const width = containerRef.current?.clientWidth ?? 0;
-          if (!width) {
+        resizerLabel="Resize preview"
+        resizerValue={Math.round(sourcePaneWidthPercent)}
+        minimumValue={25}
+        maximumValue={75}
+        onResizeBy={(resizeDelta) => {
+          const containerWidth =
+            splitContainerRef.current?.clientWidth ?? 0;
+          if (!containerWidth) {
             return;
           }
-          setRatio((current) =>
-            Math.min(75, Math.max(25, current + (delta / width) * 100)),
+          setSourcePaneWidthPercent((currentPercent) =>
+            Math.min(
+              75,
+              Math.max(
+                25,
+                currentPercent + (resizeDelta / containerWidth) * 100,
+              ),
+            ),
           );
         }}
       />
       <div className="flex min-h-0 min-w-0 flex-1">
-        <Pane path={path} label="Preview">
-          <Markdown source={content} />
+        <Pane filePath={filePath} paneLabel="Preview">
+          <Markdown markdownSource={fileContent} />
         </Pane>
       </div>
     </div>

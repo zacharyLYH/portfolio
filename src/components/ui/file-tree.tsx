@@ -459,7 +459,7 @@ const File = forwardRef<
         }}
         {...props}
       >
-        {fileIcon ?? <FileTypeIcon path={value} />}
+        {fileIcon ?? <FileTypeIcon filePath={value} />}
         {children}
       </Button>
     )

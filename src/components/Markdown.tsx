@@ -1,160 +1,195 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ExternalLink } from "./ExternalLink";
 
-const inlinePattern =
+const inlineMarkdownPattern =
   /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|\[[^\]]+\]\([^)]+\)|https?:\/\/[^\s)<>]+|[\w.+-]+@[\w-]+\.[\w.-]+)/g;
+const headingLinePattern = /^(#{1,6})\s+(.*)$/;
+const horizontalRulePattern = /^(-{3,}|\*{3,})$/;
+const unorderedListItemPattern = /^[-*]\s+/;
+const orderedListItemPattern = /^\d+\.\s+/;
+const blockStartPattern =
+  /^(#{1,6})\s|^```|^>|^[-*]\s|^\d+\.\s|^(-{3,}|\*{3,})$/;
 
-function inline(text: string): ReactNode[] {
-  const nodes: ReactNode[] = [];
-  let last = 0;
-  let index = 0;
-  let match: RegExpExecArray | null;
+function renderInlineMarkdown(inlineText: string): ReactNode[] {
+  inlineMarkdownPattern.lastIndex = 0;
+  const inlineNodes: ReactNode[] = [];
+  let consumedUntilIndex = 0;
+  let inlineKeyIndex = 0;
+  let inlineMatch: RegExpExecArray | null;
 
-  while ((match = inlinePattern.exec(text))) {
-    if (match.index > last) {
-      nodes.push(text.slice(last, match.index));
+  while ((inlineMatch = inlineMarkdownPattern.exec(inlineText))) {
+    if (inlineMatch.index > consumedUntilIndex) {
+      inlineNodes.push(
+        inlineText.slice(consumedUntilIndex, inlineMatch.index),
+      );
     }
 
-    const token = match[0];
-    const key = `inline-${index++}`;
+    const matchedToken = inlineMatch[0];
+    const inlineKey = `inline-${inlineKeyIndex++}`;
 
-    if (token.startsWith("http") || /^[\w.+-]+@/.test(token)) {
-      nodes.push(
+    if (matchedToken.startsWith("http") || /^[\w.+-]+@/.test(matchedToken)) {
+      inlineNodes.push(
         <ExternalLink
-          key={key}
-          href={token.startsWith("http") ? token : `mailto:${token}`}
-        >
-          {token}
-        </ExternalLink>,
+          key={inlineKey}
+          linkHref={
+            matchedToken.startsWith("http")
+              ? matchedToken
+              : `mailto:${matchedToken}`
+          }
+          linkContent={matchedToken}
+        />,
       );
-    } else if (token.startsWith("**")) {
-      nodes.push(<strong key={key}>{token.slice(2, -2)}</strong>);
-    } else if (token.startsWith("`")) {
-      nodes.push(<code key={key}>{token.slice(1, -1)}</code>);
-    } else if (token.startsWith("[")) {
-      const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
-      nodes.push(
-        <ExternalLink key={key} href={link?.[2] ?? "#"}>
-          {link?.[1] ?? token}
-        </ExternalLink>,
+    } else if (matchedToken.startsWith("**")) {
+      inlineNodes.push(
+        <strong key={inlineKey}>{matchedToken.slice(2, -2)}</strong>,
+      );
+    } else if (matchedToken.startsWith("`")) {
+      inlineNodes.push(
+        <code key={inlineKey}>{matchedToken.slice(1, -1)}</code>,
+      );
+    } else if (matchedToken.startsWith("[")) {
+      const markdownLinkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(
+        matchedToken,
+      );
+      inlineNodes.push(
+        <ExternalLink
+          key={inlineKey}
+          linkHref={markdownLinkMatch?.[2] ?? "#"}
+          linkContent={markdownLinkMatch?.[1] ?? matchedToken}
+        />,
       );
     } else {
-      nodes.push(<em key={key}>{token.slice(1, -1)}</em>);
+      inlineNodes.push(
+        <em key={inlineKey}>{matchedToken.slice(1, -1)}</em>,
+      );
     }
 
-    last = match.index + token.length;
+    consumedUntilIndex = inlineMatch.index + matchedToken.length;
   }
 
-  if (last < text.length) {
-    nodes.push(text.slice(last));
+  if (consumedUntilIndex < inlineText.length) {
+    inlineNodes.push(inlineText.slice(consumedUntilIndex));
   }
 
-  return nodes;
+  return inlineNodes;
 }
 
-function blocks(source: string): ReactNode[] {
-  const lines = source.replace(/\r\n/g, "\n").split("\n");
-  const nodes: ReactNode[] = [];
-  let i = 0;
-  let key = 0;
+function parseMarkdownBlocks(markdownSource: string): ReactNode[] {
+  const sourceLines = markdownSource.replace(/\r\n/g, "\n").split("\n");
+  const blockNodes: ReactNode[] = [];
+  let lineCursor = 0;
+  let blockKeyIndex = 0;
 
-  while (i < lines.length) {
-    const line = lines[i];
+  while (lineCursor < sourceLines.length) {
+    const currentLine = sourceLines[lineCursor];
 
-    if (!line.trim()) {
-      i += 1;
+    if (!currentLine.trim()) {
+      lineCursor += 1;
       continue;
     }
 
-    if (line.startsWith("```")) {
-      const code: string[] = [];
-      i += 1;
-      while (i < lines.length && !lines[i].startsWith("```")) {
-        code.push(lines[i]);
-        i += 1;
+    if (currentLine.startsWith("```")) {
+      const fencedCodeLines: string[] = [];
+      lineCursor += 1;
+      while (
+        lineCursor < sourceLines.length &&
+        !sourceLines[lineCursor].startsWith("```")
+      ) {
+        fencedCodeLines.push(sourceLines[lineCursor]);
+        lineCursor += 1;
       }
-      i += 1;
-      nodes.push(
-        <pre key={`code-${key++}`}>
-          <code>{code.join("\n")}</code>
+      lineCursor += 1;
+      blockNodes.push(
+        <pre key={`code-${blockKeyIndex++}`}>
+          <code>{fencedCodeLines.join("\n")}</code>
         </pre>,
       );
       continue;
     }
 
-    const heading = /^(#{1,6})\s+(.*)$/.exec(line);
-    if (heading) {
-      const Tag = `h${heading[1].length}` as "h1";
-      nodes.push(<Tag key={`h-${key++}`}>{inline(heading[2])}</Tag>);
-      i += 1;
+    const headingMatch = headingLinePattern.exec(currentLine);
+    if (headingMatch) {
+      const HeadingTag = `h${headingMatch[1].length}` as "h1";
+      blockNodes.push(
+        <HeadingTag key={`h-${blockKeyIndex++}`}>
+          {renderInlineMarkdown(headingMatch[2])}
+        </HeadingTag>,
+      );
+      lineCursor += 1;
       continue;
     }
 
-    if (/^(-{3,}|\*{3,})$/.test(line.trim())) {
-      nodes.push(<hr key={`hr-${key++}`} />);
-      i += 1;
+    if (horizontalRulePattern.test(currentLine.trim())) {
+      blockNodes.push(<hr key={`hr-${blockKeyIndex++}`} />);
+      lineCursor += 1;
       continue;
     }
 
-    if (line.startsWith(">")) {
-      const quote: string[] = [];
-      while (i < lines.length && lines[i].startsWith(">")) {
-        quote.push(lines[i].replace(/^>\s?/, ""));
-        i += 1;
+    if (currentLine.startsWith(">")) {
+      const quoteLines: string[] = [];
+      while (
+        lineCursor < sourceLines.length &&
+        sourceLines[lineCursor].startsWith(">")
+      ) {
+        quoteLines.push(sourceLines[lineCursor].replace(/^>\s?/, ""));
+        lineCursor += 1;
       }
-      nodes.push(
-        <blockquote key={`quote-${key++}`}>
-          <p>{inline(quote.join(" "))}</p>
+      blockNodes.push(
+        <blockquote key={`quote-${blockKeyIndex++}`}>
+          <p>{renderInlineMarkdown(quoteLines.join(" "))}</p>
         </blockquote>,
       );
       continue;
     }
 
-    const unordered = /^[-*]\s+/.test(line);
-    const ordered = /^\d+\.\s+/.test(line);
-    if (unordered || ordered) {
-      const items: string[] = [];
-      const pattern = unordered ? /^[-*]\s+/ : /^\d+\.\s+/;
-      while (i < lines.length && pattern.test(lines[i])) {
-        items.push(lines[i].replace(pattern, ""));
-        i += 1;
+    const isUnorderedList = unorderedListItemPattern.test(currentLine);
+    const isOrderedList = orderedListItemPattern.test(currentLine);
+    if (isUnorderedList || isOrderedList) {
+      const listItems: string[] = [];
+      const listItemPattern = isUnorderedList
+        ? unorderedListItemPattern
+        : orderedListItemPattern;
+      while (
+        lineCursor < sourceLines.length &&
+        listItemPattern.test(sourceLines[lineCursor])
+      ) {
+        listItems.push(sourceLines[lineCursor].replace(listItemPattern, ""));
+        lineCursor += 1;
       }
-      const List = unordered ? "ul" : "ol";
-      nodes.push(
-        <List key={`list-${key++}`}>
-          {items.map((item, itemIndex) => (
-            <li key={itemIndex}>{inline(item)}</li>
+      const ListTag = isUnorderedList ? "ul" : "ol";
+      blockNodes.push(
+        <ListTag key={`list-${blockKeyIndex++}`}>
+          {listItems.map((listItem, listItemIndex) => (
+            <li key={listItemIndex}>{renderInlineMarkdown(listItem)}</li>
           ))}
-        </List>,
+        </ListTag>,
       );
       continue;
     }
 
-    const paragraph: string[] = [];
+    const paragraphLines: string[] = [];
     while (
-      i < lines.length &&
-      lines[i].trim() &&
-      !/^(#{1,6})\s|^```|^>|^[-*]\s|^\d+\.\s|^(-{3,}|\*{3,})$/.test(
-        lines[i],
-      )
+      lineCursor < sourceLines.length &&
+      sourceLines[lineCursor].trim() &&
+      !blockStartPattern.test(sourceLines[lineCursor])
     ) {
-      paragraph.push(lines[i]);
-      i += 1;
+      paragraphLines.push(sourceLines[lineCursor]);
+      lineCursor += 1;
     }
-    nodes.push(
-      <p key={`p-${key++}`}>{inline(paragraph.join(" "))}</p>,
+    blockNodes.push(
+      <p key={`p-${blockKeyIndex++}`}>
+        {renderInlineMarkdown(paragraphLines.join(" "))}
+      </p>,
     );
   }
 
-  return nodes;
+  return blockNodes;
 }
 
-export function Markdown({ source }: { source: string }) {
+export function Markdown({ markdownSource }: { markdownSource: string }) {
   return (
     <div className="markdown scroll-area h-full overflow-auto">
-      {blocks(source).map((node, index) => (
-        <Fragment key={index}>{node}</Fragment>
-      ))}
+      {parseMarkdownBlocks(markdownSource)}
     </div>
   );
 }

@@ -6,61 +6,78 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { useMail } from "@/lib/mail-context";
+import { cn } from "@/lib/utils";
 
-type PreviewKind = "github" | "linkedin" | "mail" | "web";
+type LinkPreviewKind = "github" | "linkedin" | "mail" | "web";
 
-function describe(href: string): {
-  kind: PreviewKind;
-  title: string;
-  hint: string;
-} {
-  if (href.startsWith("mailto:")) {
-    return { kind: "mail", title: href.slice(7), hint: "opens a draft" };
+interface LinkPreview {
+  previewKind: LinkPreviewKind;
+  previewTitle: string;
+  previewHint: string;
+  githubHandle?: string;
+}
+
+function describeLink(linkHref: string): LinkPreview {
+  if (linkHref.startsWith("mailto:")) {
+    return {
+      previewKind: "mail",
+      previewTitle: linkHref.slice(7),
+      previewHint: "opens a draft",
+    };
   }
 
-  if (href.startsWith("/") && href.endsWith(".pdf")) {
+  if (linkHref.startsWith("/") && linkHref.endsWith(".pdf")) {
     return {
-      kind: "web",
-      title: href.split("/").pop() ?? href,
-      hint: "downloads",
+      previewKind: "web",
+      previewTitle: linkHref.split("/").pop() ?? linkHref,
+      previewHint: "downloads",
     };
   }
 
   try {
-    const host = new URL(href).hostname.replace(/^www\./, "");
-    const kind: PreviewKind = host.includes("github")
-      ? "github"
-      : host.includes("linkedin")
-        ? "linkedin"
-        : "web";
-    return { kind, title: host, hint: "opens in a new tab" };
+    const parsedUrl = new URL(linkHref);
+    const linkHost = parsedUrl.hostname.replace(/^www\./, "");
+
+    if (linkHost.includes("github")) {
+      return {
+        previewKind: "github",
+        previewTitle: linkHost,
+        previewHint: "opens in a new tab",
+        githubHandle:
+          parsedUrl.pathname.replace(/^\/+|\/+$/g, "") || "profile",
+      };
+    }
+
+    return {
+      previewKind: linkHost.includes("linkedin") ? "linkedin" : "web",
+      previewTitle: linkHost,
+      previewHint: "opens in a new tab",
+    };
   } catch {
-    return { kind: "web", title: href, hint: "opens in a new tab" };
+    return {
+      previewKind: "web",
+      previewTitle: linkHref,
+      previewHint: "opens in a new tab",
+    };
   }
 }
 
-function Bar({ className }: { className: string }) {
-  return <span className={`block rounded-full bg-white/15 ${className}`} />;
+function PreviewSkeletonBar({ barClassName }: { barClassName: string }) {
+  return (
+    <span className={cn("block rounded-full bg-white/15", barClassName)} />
+  );
 }
 
 function Preview({
-  kind,
-  email,
-  href,
+  previewKind,
+  recipientEmail,
+  githubHandle,
 }: {
-  kind: PreviewKind;
-  email: string;
-  href: string;
+  previewKind: LinkPreviewKind;
+  recipientEmail: string;
+  githubHandle: string;
 }) {
-  if (kind === "github") {
-    const handle = (() => {
-      try {
-        return new URL(href).pathname.replace(/^\/+|\/+$/g, "") || "profile";
-      } catch {
-        return "profile";
-      }
-    })();
-
+  if (previewKind === "github") {
     return (
       <div className="space-y-2">
         <div className="flex items-center gap-2">
@@ -69,7 +86,7 @@ function Preview({
           </span>
           <div className="min-w-0">
             <div className="truncate text-[12px] font-medium text-text">
-              @{handle}
+              @{githubHandle}
             </div>
             <div className="text-[10px] text-faint">GitHub profile</div>
           </div>
@@ -79,10 +96,10 @@ function Preview({
           Public repositories, code, and experiments.
         </p>
         <div className="space-y-1.5 pt-1">
-          {[0, 1, 2].map((row) => (
-            <div key={row} className="flex items-center gap-2">
+          {[0, 1, 2].map((skeletonRow) => (
+            <div key={skeletonRow} className="flex items-center gap-2">
               <span className="size-1.5 rounded-full bg-[#4daafc]/70" />
-              <Bar className="h-1.5 flex-1" />
+              <PreviewSkeletonBar barClassName="h-1.5 flex-1" />
             </div>
           ))}
         </div>
@@ -90,20 +107,20 @@ function Preview({
     );
   }
 
-  if (kind === "linkedin") {
+  if (previewKind === "linkedin") {
     return (
       <div className="space-y-2">
         <div className="h-6 rounded-sm bg-[#4daafc]/25" />
         <div className="-mt-4 flex items-end gap-2 px-1">
           <span className="size-6 rounded-full border-2 border-panel bg-white/25" />
-          <Bar className="mb-1 h-1.5 w-20" />
+          <PreviewSkeletonBar barClassName="mb-1 h-1.5 w-20" />
         </div>
-        <Bar className="h-1.5 w-2/3" />
+        <PreviewSkeletonBar barClassName="h-1.5 w-2/3" />
         <div className="space-y-1.5 pt-1">
-          {[0, 1].map((row) => (
-            <div key={row} className="flex items-center gap-2">
+          {[0, 1].map((skeletonRow) => (
+            <div key={skeletonRow} className="flex items-center gap-2">
               <span className="size-3 rounded-sm bg-white/15" />
-              <Bar className="h-1.5 flex-1" />
+              <PreviewSkeletonBar barClassName="h-1.5 flex-1" />
             </div>
           ))}
         </div>
@@ -111,20 +128,20 @@ function Preview({
     );
   }
 
-  if (kind === "mail") {
+  if (previewKind === "mail") {
     return (
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <span className="text-[10px] text-faint">To</span>
           <span className="max-w-52 truncate rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-text">
-            {email}
+            {recipientEmail}
           </span>
         </div>
-        <Bar className="h-1.5 w-1/2" />
+        <PreviewSkeletonBar barClassName="h-1.5 w-1/2" />
         <div className="space-y-1.5 pt-1">
-          <Bar className="h-1.5 w-full" />
-          <Bar className="h-1.5 w-4/5" />
-          <Bar className="h-1.5 w-2/3" />
+          <PreviewSkeletonBar barClassName="h-1.5 w-full" />
+          <PreviewSkeletonBar barClassName="h-1.5 w-4/5" />
+          <PreviewSkeletonBar barClassName="h-1.5 w-2/3" />
         </div>
       </div>
     );
@@ -134,11 +151,11 @@ function Preview({
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <span className="size-3 rounded-sm bg-[#4daafc]/70" />
-        <Bar className="h-1.5 w-14" />
-        <Bar className="ml-auto h-1.5 w-6" />
+        <PreviewSkeletonBar barClassName="h-1.5 w-14" />
+        <PreviewSkeletonBar barClassName="ml-auto h-1.5 w-6" />
       </div>
-      <Bar className="h-2 w-4/5" />
-      <Bar className="h-1.5 w-3/5" />
+      <PreviewSkeletonBar barClassName="h-2 w-4/5" />
+      <PreviewSkeletonBar barClassName="h-1.5 w-3/5" />
       <div className="grid grid-cols-2 gap-1.5 pt-1">
         <span className="h-8 rounded-sm bg-white/10" />
         <span className="h-8 rounded-sm bg-white/10" />
@@ -148,39 +165,45 @@ function Preview({
 }
 
 export function ExternalLink({
-  href,
-  children,
+  linkHref,
+  linkContent,
   className,
 }: {
-  href: string;
-  children: ReactNode;
+  linkHref: string;
+  linkContent: ReactNode;
   className?: string;
 }) {
-  const { compose } = useMail();
-  const { kind, title, hint } = describe(href);
-  const mail = kind === "mail";
-  const download = href.startsWith("/") && href.endsWith(".pdf");
+  const { composeEmail } = useMail();
+  const {
+    previewKind,
+    previewTitle,
+    previewHint,
+    githubHandle = "profile",
+  } = describeLink(linkHref);
+  const opensMailComposer = previewKind === "mail";
+  const isDownloadLink =
+    linkHref.startsWith("/") && linkHref.endsWith(".pdf");
 
   return (
     <HoverCard openDelay={220} closeDelay={60}>
       <HoverCardTrigger asChild>
         <a
-          href={href}
-          {...(mail || download
+          href={linkHref}
+          {...(opensMailComposer || isDownloadLink
             ? {}
             : { target: "_blank", rel: "noopener noreferrer" })}
-          {...(download ? { download: "" } : {})}
+          {...(isDownloadLink ? { download: "" } : {})}
           className={className}
           onClick={
-            mail
-              ? (event) => {
-                  event.preventDefault();
-                  compose(title);
+            opensMailComposer
+              ? (clickEvent) => {
+                  clickEvent.preventDefault();
+                  composeEmail(previewTitle);
                 }
               : undefined
           }
         >
-          {children}
+          {linkContent}
         </a>
       </HoverCardTrigger>
       <HoverCardContent
@@ -193,17 +216,21 @@ export function ExternalLink({
           <span className="size-1.5 rounded-full bg-[#d29922]/70" />
           <span className="size-1.5 rounded-full bg-[#3fb950]/70" />
           <span className="ml-1.5 truncate font-mono text-[10px] text-dim">
-            {title}
+            {previewTitle}
           </span>
         </div>
         <div className="px-3 py-3">
-          <Preview kind={kind} email={title} href={href} />
+          <Preview
+            previewKind={previewKind}
+            recipientEmail={previewTitle}
+            githubHandle={githubHandle}
+          />
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-2">
           <span className="truncate font-mono text-[10px] text-faint">
-            {href}
+            {linkHref}
           </span>
-          <span className="shrink-0 text-[10px] text-dim">{hint}</span>
+          <span className="shrink-0 text-[10px] text-dim">{previewHint}</span>
         </div>
       </HoverCardContent>
     </HoverCard>

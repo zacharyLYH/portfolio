@@ -2,9 +2,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-type Direction = "landscape" | "portrait";
+type PromptDirection = "landscape" | "portrait";
 
-const COPY: Record<Direction, { title: string; body: string }> = {
+const PROMPT_COPY: Record<PromptDirection, { title: string; body: string }> = {
   landscape: {
     title: "Rotate for a wider view",
     body: "Turn your phone sideways to see the full editor.",
@@ -15,14 +15,14 @@ const COPY: Record<Direction, { title: string; body: string }> = {
   },
 };
 
-function PhoneIcon({ direction }: { direction: Direction }) {
+function PhoneIcon({ promptDirection }: { promptDirection: PromptDirection }) {
   return (
     <svg
       viewBox="0 0 26 44"
       aria-hidden="true"
       className={cn(
         "orientation-prompt-phone",
-        direction === "portrait" && "is-portrait",
+        promptDirection === "portrait" && "is-portrait",
       )}
       focusable="false"
     >
@@ -68,28 +68,28 @@ function PhoneIcon({ direction }: { direction: Direction }) {
 }
 
 export function OrientationPrompt({
-  direction,
-  onCancel,
+  promptDirection,
+  onCancelComposer,
 }: {
-  direction: Direction;
-  onCancel?: () => void;
+  promptDirection: PromptDirection;
+  onCancelComposer?: () => void;
 }) {
-  const copy = COPY[direction];
+  const promptCopy = PROMPT_COPY[promptDirection];
 
   return (
     <div
       className="orientation-prompt"
       role="dialog"
-      aria-label={copy.title}
+      aria-label={promptCopy.title}
       aria-modal="false"
       aria-live="polite"
     >
       <Card className="orientation-prompt-card">
         <span className="orientation-prompt-phone-wrap">
-          <PhoneIcon direction={direction} />
+          <PhoneIcon promptDirection={promptDirection} />
         </span>
-        <span className="orientation-prompt-title">{copy.title}</span>
-        <span className="orientation-prompt-body">{copy.body}</span>
+        <span className="orientation-prompt-title">{promptCopy.title}</span>
+        <span className="orientation-prompt-body">{promptCopy.body}</span>
         <span className="orientation-prompt-lock">
           <span aria-hidden="true" className="orientation-prompt-lock-icon" />
           <span>
@@ -97,10 +97,10 @@ export function OrientationPrompt({
             Control Center.
           </span>
         </span>
-        {onCancel ? (
+        {onCancelComposer ? (
           <Button
             variant="ghost"
-            onClick={onCancel}
+            onClick={onCancelComposer}
             className="orientation-prompt-cancel"
           >
             Not now

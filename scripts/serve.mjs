@@ -8,28 +8,35 @@ const viteCli = fileURLToPath(
 );
 
 function listeningPids() {
-  const result = spawnSync("lsof", ["-tiTCP:9992", "-sTCP:LISTEN"], {
+  const portLookup = spawnSync("lsof", ["-tiTCP:9992", "-sTCP:LISTEN"], {
     encoding: "utf8",
   });
 
-  if (result.error) {
-    throw new Error(`Unable to check port ${port}: ${result.error.message}`);
+  if (portLookup.error) {
+    throw new Error(`Unable to check port ${port}: ${portLookup.error.message}`);
   }
-  if (result.status !== 0 && result.status !== 1) {
-    throw new Error(result.stderr.trim() || `Unable to check port ${port}.`);
+  if (portLookup.status !== 0 && portLookup.status !== 1) {
+    throw new Error(
+      portLookup.stderr.trim() || `Unable to check port ${port}.`,
+    );
   }
 
-  return result.stdout
+  return portLookup.stdout
     .split("\n")
-    .map((pid) => Number(pid.trim()))
-    .filter((pid) => Number.isInteger(pid) && pid > 0);
+    .map((listeningProcessId) => Number(listeningProcessId.trim()))
+    .filter(
+      (listeningProcessId) =>
+        Number.isInteger(listeningProcessId) && listeningProcessId > 0,
+    );
 }
 
 async function stopExistingServer() {
-  const pids = listeningPids();
-  for (const pid of pids) {
-    process.kill(pid, "SIGTERM");
-    console.log(`Stopped process ${pid} listening on port ${port}.`);
+  const listeningProcessIds = listeningPids();
+  for (const listeningProcessId of listeningProcessIds) {
+    process.kill(listeningProcessId, "SIGTERM");
+    console.log(
+      `Stopped process ${listeningProcessId} listening on port ${port}.`,
+    );
   }
 
   for (let attempt = 0; attempt < 50 && listeningPids().length; attempt += 1) {
@@ -43,19 +50,19 @@ async function stopExistingServer() {
 
 function build() {
   const npmCli = process.env.npm_execpath;
-  const result = npmCli
+  const buildProcess = npmCli
     ? spawnSync(process.execPath, [npmCli, "run", "build"], { stdio: "inherit" })
     : spawnSync("npm", ["run", "build"], { stdio: "inherit" });
 
-  if (result.error) throw result.error;
-  if (result.status !== 0) process.exit(result.status ?? 1);
+  if (buildProcess.error) throw buildProcess.error;
+  if (buildProcess.status !== 0) process.exit(buildProcess.status ?? 1);
 }
 
 await stopExistingServer();
 build();
 
 console.log(`Serving production build at http://127.0.0.1:${port}`);
-const server = spawn(
+const previewServer = spawn(
   process.execPath,
   [
     viteCli,
@@ -70,12 +77,12 @@ const server = spawn(
   { stdio: "inherit" },
 );
 
-server.on("error", (error) => {
+previewServer.on("error", (error) => {
   console.error(`Unable to start Vite preview: ${error.message}`);
   process.exitCode = 1;
 });
 
-server.on("exit", (code, signal) => {
+previewServer.on("exit", (code, signal) => {
   if (signal) process.kill(process.pid, signal);
   else process.exitCode = code ?? 1;
 });

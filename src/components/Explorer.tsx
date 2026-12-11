@@ -4,57 +4,54 @@ import {
   Tree,
   type TreeViewElement,
 } from "@/components/ui/file-tree";
-import { tree, type TreeNode } from "@/data/portfolio";
+import { portfolioTree, type PortfolioTreeNode } from "@/data/portfolio";
+import { cn } from "@/lib/utils";
 
-function toElements(nodes: TreeNode[]): TreeViewElement[] {
-  return nodes.map((node) =>
-    node.kind === "folder"
+function toTreeElements(treeNodes: PortfolioTreeNode[]): TreeViewElement[] {
+  return treeNodes.map((treeNode) =>
+    treeNode.kind === "folder"
       ? {
-          id: node.path,
-          name: node.name,
+          id: treeNode.path,
+          name: treeNode.name,
           type: "folder",
-          children: toElements(node.children),
+          children: toTreeElements(treeNode.children),
         }
-      : { id: node.path, name: node.name, type: "file" },
+      : { id: treeNode.path, name: treeNode.name, type: "file" },
   );
 }
 
-function folderIds(nodes: TreeNode[]): string[] {
-  return nodes.flatMap((node) =>
-    node.kind === "folder"
-      ? [node.path, ...folderIds(node.children)]
-      : [],
-  );
-}
-
-const elements = toElements(tree);
-const expandedItems = folderIds(
-  tree.filter((node) => node.path === "experience"),
-);
+const treeElements = toTreeElements(portfolioTree);
+// Only experience starts open; projects and community stay collapsed.
+const initiallyExpandedFolderPaths = ["experience"];
 
 export function Explorer({
-  width,
-  activePath,
-  onOpen,
-  onHide,
+  panelWidth,
+  activeFilePath,
+  onOpenFile,
+  onHidePanel,
+  isHidden = false,
 }: {
-  width: number;
-  activePath: string;
-  onOpen: (path: string) => void;
-  onHide: () => void;
+  panelWidth: number;
+  activeFilePath: string;
+  onOpenFile: (filePath: string) => void;
+  onHidePanel: () => void;
+  isHidden?: boolean;
 }) {
   return (
     <aside
       aria-label="Explorer"
-      style={{ width }}
-      className="flex min-w-0 shrink-0 flex-col bg-panel"
+      style={{ width: panelWidth }}
+      className={cn(
+        "flex min-w-0 shrink-0 flex-col bg-panel",
+        isHidden && "hidden",
+      )}
     >
       <div className="flex h-[35px] items-center justify-between px-3">
         <span className="text-[11px] tracking-[0.08em] text-text">EXPLORER</span>
         <Button
           variant="ghost"
           size="icon"
-          onClick={onHide}
+          onClick={onHidePanel}
           aria-label="Hide explorer"
           title="Hide explorer"
           className="size-6 rounded-sm text-faint hover:bg-white/10 hover:text-text"
@@ -68,10 +65,10 @@ export function Explorer({
       </div>
       <div className="min-h-0 flex-1">
         <Tree
-          elements={elements}
-          initialExpandedItems={expandedItems}
-          selectedId={activePath}
-          onSelect={onOpen}
+          elements={treeElements}
+          initialExpandedItems={initiallyExpandedFolderPaths}
+          selectedId={activeFilePath}
+          onSelect={onOpenFile}
           sort="none"
           indicator={false}
         />

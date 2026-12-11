@@ -11,36 +11,57 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { MailContext } from "@/lib/mail-context";
 
 export function MailProvider({ children }: { children: ReactNode }) {
-  const mobile = useMediaQuery("(pointer: coarse) and (max-width: 900px)");
-  const landscape = useMediaQuery("(orientation: landscape)");
-  const [to, setTo] = useState<string | null>(null);
+  const hasCoarsePointer = useMediaQuery(
+    "(pointer: coarse) and (max-width: 900px)",
+  );
+  const isLandscape = useMediaQuery("(orientation: landscape)");
+  const [composerRecipientEmail, setComposerRecipientEmail] = useState<
+    string | null
+  >(null);
 
-  const close = useCallback(() => setTo(null), []);
-  const compose = useCallback((email: string) => setTo(email), []);
+  const closeComposer = useCallback(
+    () => setComposerRecipientEmail(null),
+    [],
+  );
+  const composeEmail = useCallback(
+    (recipientEmail: string) => setComposerRecipientEmail(recipientEmail),
+    [],
+  );
 
   useEffect(() => {
-    document.documentElement.classList.toggle("mail-open", to !== null);
+    document.documentElement.classList.toggle(
+      "mail-open",
+      composerRecipientEmail !== null,
+    );
     return () => document.documentElement.classList.remove("mail-open");
-  }, [to]);
+  }, [composerRecipientEmail]);
 
-  const value = useMemo(() => ({ compose }), [compose]);
+  const mailContextValue = useMemo(() => ({ composeEmail }), [composeEmail]);
 
   // The compose surface is a portrait UI, so on a landscape phone it stays
   // hidden until the phone is upright. The editor is already landscape there.
-  const needsPortrait = mobile && landscape && to !== null;
-  const needsLandscape = mobile && !landscape && to === null;
-  const composerHidden = mobile && landscape;
+  const needsPortraitForComposer =
+    hasCoarsePointer && isLandscape && composerRecipientEmail !== null;
+  const needsLandscapeForEditor =
+    hasCoarsePointer && !isLandscape && composerRecipientEmail === null;
 
   return (
-    <MailContext.Provider value={value}>
+    <MailContext.Provider value={mailContextValue}>
       {children}
-      {to !== null ? (
-        <MailComposer to={to} hidden={composerHidden} onClose={close} />
+      {composerRecipientEmail !== null ? (
+        <MailComposer
+          recipientEmail={composerRecipientEmail}
+          isComposerHidden={needsPortraitForComposer}
+          onCloseComposer={closeComposer}
+        />
       ) : null}
-      {needsPortrait ? (
-        <OrientationPrompt direction="portrait" onCancel={close} />
-      ) : needsLandscape ? (
-        <OrientationPrompt direction="landscape" />
+      {needsPortraitForComposer ? (
+        <OrientationPrompt
+          promptDirection="portrait"
+          onCancelComposer={closeComposer}
+        />
+      ) : needsLandscapeForEditor ? (
+        <OrientationPrompt promptDirection="landscape" />
       ) : null}
     </MailContext.Provider>
   );

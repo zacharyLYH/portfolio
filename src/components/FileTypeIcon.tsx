@@ -3,9 +3,10 @@ import jsonIcon from "@/assets/icons/json.svg";
 import markdownIcon from "@/assets/icons/markdown.svg";
 import pythonIcon from "@/assets/icons/python.svg";
 import typescriptIcon from "@/assets/icons/typescript.svg";
+import { extensionOf } from "@/lib/file-type";
 import { cn } from "@/lib/utils";
 
-const icons: Record<string, string> = {
+const iconSourceByExtension: Record<string, string> = {
   ts: typescriptIcon,
   tsx: typescriptIcon,
   json: jsonIcon,
@@ -14,16 +15,16 @@ const icons: Record<string, string> = {
 };
 
 export function FileTypeIcon({
-  path,
+  filePath,
   className,
 }: {
-  path: string;
+  filePath: string;
   className?: string;
 }) {
-  const extension = path.split(".").pop() ?? "";
-  const src = icons[extension];
+  const fileExtension = extensionOf(filePath);
+  const iconSource = iconSourceByExtension[fileExtension];
 
-  if (extension === "pdf") {
+  if (fileExtension === "pdf") {
     return (
       <FileText
         aria-hidden="true"
@@ -32,13 +33,13 @@ export function FileTypeIcon({
     );
   }
 
-  if (!src) {
+  if (!iconSource) {
     return <FileIcon aria-hidden="true" className={cn("size-4", className)} />;
   }
 
   return (
     <img
-      src={src}
+      src={iconSource}
       alt=""
       aria-hidden="true"
       draggable={false}

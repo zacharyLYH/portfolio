@@ -1,35 +1,50 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
+import {
+  portfolioPaths,
+  resumeDownloadHref,
+  resumeFileName,
+} from "@/data/content";
+import { portfolioProfile } from "@/data/portfolio";
 import { OfflineDinoGame } from "./OfflineDinoGame";
 import { Resizer } from "./Resizer";
 import { TerminalClaudeSession } from "./TerminalClaudeSession";
 
-type Entry = { command: string; output: string };
-type Mode = "shell" | "claude" | "dino";
-type Recommendation = { command: string; description: string };
+type TerminalHistoryEntry = { command: string; output: string };
+type TerminalMode = "shell" | "claude" | "dino";
+type SlashCommandRecommendation = { command: string; description: string };
 
-const initialHistory: Entry[] = [
-  { command: "whoami", output: "Zachary Lee · Senior Software Engineer" },
+const initialTerminalHistory: TerminalHistoryEntry[] = [
+  {
+    command: "whoami",
+    output: `${portfolioProfile.name} · ${portfolioProfile.title}`,
+  },
   { command: "help", output: "Type / to browse commands." },
 ];
 
-const fileCommands: Record<string, string> = {
-  readme: "README.md",
-  about: "about.md",
-  projects: "projects/burrow-ai.md",
-  social: "social.ts",
+const commandTargetFilePaths: Record<string, string> = {
+  readme: portfolioPaths.readme,
+  about: portfolioPaths.about,
+  projects: portfolioPaths.burrowAi,
+  social: portfolioPaths.social,
 };
 
-function outputTone(entry: Entry): string {
-  const name = entry.command.replace(/^\//, "").toLowerCase();
-  if (entry.output.startsWith("Unknown")) return "text-[#f85149]";
-  if (entry.output.startsWith("Opening")) return "text-[#7ee787]";
-  if (entry.command === "^C") return "text-[#7ee787]";
-  if (name === "whoami") return "text-[#9cdcfe]";
-  if (name === "help") return "text-[#dcdcaa]";
+function terminalOutputTone(historyEntry: TerminalHistoryEntry): string {
+  const commandName = historyEntry.command.replace(/^\//, "").toLowerCase();
+  if (historyEntry.output.startsWith("Unknown")) return "text-[#f85149]";
+  if (historyEntry.output.startsWith("Opening")) return "text-[#7ee787]";
+  if (historyEntry.command === "^C") return "text-[#7ee787]";
+  if (commandName === "whoami") return "text-[#9cdcfe]";
+  if (commandName === "help") return "text-[#dcdcaa]";
   return "text-dim";
 }
 
-const baseRecommendations: Recommendation[] = [
+const slashCommandRecommendations: SlashCommandRecommendation[] = [
   { command: "readme", description: "Return to the welcome page" },
   { command: "about", description: "Open the about page" },
   { command: "projects", description: "Explore a project" },
@@ -42,196 +57,236 @@ const baseRecommendations: Recommendation[] = [
 ];
 
 export default function TerminalPanel({
-  onOpen,
+  onOpenFile,
 }: {
-  onOpen: (path: string) => void;
+  onOpenFile: (filePath: string) => void;
 }) {
-  const [history, setHistory] = useState(initialHistory);
-  const [command, setCommand] = useState("");
-  const [height, setHeight] = useState(220);
-  const [mode, setMode] = useState<Mode>("shell");
-  const [selected, setSelected] = useState(0);
-  const outputRef = useRef<HTMLDivElement>(null);
+  const [terminalHistory, setTerminalHistory] =
+    useState(initialTerminalHistory);
+  const [commandInput, setCommandInput] = useState("");
+  const [terminalHeightPx, setTerminalHeightPx] = useState(220);
+  const [terminalMode, setTerminalMode] = useState<TerminalMode>("shell");
+  const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(0);
+  const terminalOutputRef = useRef<HTMLDivElement>(null);
   const commandInputRef = useRef<HTMLInputElement>(null);
-  const activeOptionRef = useRef<HTMLLIElement>(null);
-  const previousHeightRef = useRef(height);
+  const activeSuggestionRef = useRef<HTMLLIElement>(null);
+  const heightBeforeSessionRef = useRef(terminalHeightPx);
 
-  const filter = command.startsWith("/") ? command.slice(1).toLowerCase() : null;
-  const suggestions =
-    filter === null
+  const suggestionQuery = commandInput.startsWith("/")
+    ? commandInput.slice(1).toLowerCase()
+    : null;
+  const matchingSuggestions =
+    suggestionQuery === null
       ? []
-      : baseRecommendations.filter((item) => item.command.startsWith(filter));
+      : slashCommandRecommendations.filter((slashCommand) =>
+          slashCommand.command.startsWith(suggestionQuery),
+        );
 
   useEffect(() => {
-    const output = outputRef.current;
-    if (output) output.scrollTop = output.scrollHeight;
-  }, [history]);
+    const terminalOutput = terminalOutputRef.current;
+    if (terminalOutput) {
+      terminalOutput.scrollTop = terminalOutput.scrollHeight;
+    }
+  }, [terminalHistory]);
 
   useEffect(() => {
-    if (mode !== "shell") return;
+    if (terminalMode !== "shell") return;
 
-    const focusTerminal = (event: globalThis.KeyboardEvent) => {
+    const focusTerminalOnSlash = (keyboardEvent: globalThis.KeyboardEvent) => {
       if (
-        event.key !== "/" ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey ||
+        keyboardEvent.key !== "/" ||
+        keyboardEvent.metaKey ||
+        keyboardEvent.ctrlKey ||
+        keyboardEvent.altKey ||
         document.querySelector('[role="dialog"]')
       ) {
         return;
       }
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable='true']")) {
+      const eventTarget = keyboardEvent.target as HTMLElement | null;
+      if (
+        eventTarget?.closest(
+          "input, textarea, select, [contenteditable='true']",
+        )
+      ) {
         return;
       }
-      event.preventDefault();
+      keyboardEvent.preventDefault();
       commandInputRef.current?.focus();
-      setCommand((current) => `${current}/`);
+      setCommandInput((currentCommandInput) => `${currentCommandInput}/`);
     };
 
-    window.addEventListener("keydown", focusTerminal);
-    return () => window.removeEventListener("keydown", focusTerminal);
-  }, [mode]);
+    window.addEventListener("keydown", focusTerminalOnSlash);
+    return () => window.removeEventListener("keydown", focusTerminalOnSlash);
+  }, [terminalMode]);
 
   useEffect(() => {
-    activeOptionRef.current?.scrollIntoView({ block: "nearest" });
-  }, [selected, suggestions.length]);
+    activeSuggestionRef.current?.scrollIntoView({ block: "nearest" });
+  }, [selectedSuggestionIndex, matchingSuggestions.length]);
 
-  const exitMode = () => {
-    setHistory((current) => [
-      ...current,
+  const returnToShell = () => {
+    setTerminalHistory((currentHistory) => [
+      ...currentHistory,
       { command: "^C", output: "Returned to terminal." },
     ]);
-    setHeight(previousHeightRef.current);
-    setMode("shell");
+    setTerminalHeightPx(heightBeforeSessionRef.current);
+    setTerminalMode("shell");
   };
 
-  const runCommand = (raw: string) => {
-    const entered = raw.trim();
-    const input = (entered.startsWith("/") ? entered.slice(1) : entered)
+  const runTerminalCommand = (rawCommandInput: string) => {
+    const enteredCommand = rawCommandInput.trim();
+    const normalizedCommand = (
+      enteredCommand.startsWith("/") ? enteredCommand.slice(1) : enteredCommand
+    )
       .trim()
       .toLowerCase();
-    if (!input) return;
+    if (!normalizedCommand) return;
 
-    setCommand("");
-    setSelected(0);
-    if (input === "clear") {
-      setHistory([]);
+    setCommandInput("");
+    setSelectedSuggestionIndex(0);
+    if (normalizedCommand === "clear") {
+      setTerminalHistory([]);
       return;
     }
-    if (input === "claude" || input === "dino") {
-      setHistory((current) => [...current, { command: entered, output: "" }]);
-      previousHeightRef.current = height;
-      setHeight(input === "claude" ? 360 : 320);
-      setMode(input);
+    if (normalizedCommand === "claude" || normalizedCommand === "dino") {
+      setTerminalHistory((currentHistory) => [
+        ...currentHistory,
+        { command: enteredCommand, output: "" },
+      ]);
+      heightBeforeSessionRef.current = terminalHeightPx;
+      setTerminalHeightPx(normalizedCommand === "claude" ? 360 : 320);
+      setTerminalMode(normalizedCommand);
       return;
     }
 
-    if (input === "resume") {
-      const link = document.createElement("a");
-      link.href = "/resume.pdf";
-      link.download = "Zachary-Lee-Resume.pdf";
-      link.click();
-      setHistory((current) => [
-        ...current,
-        { command: entered, output: "Downloading resume.pdf" },
+    if (normalizedCommand === "resume") {
+      const resumeDownloadLink = document.createElement("a");
+      resumeDownloadLink.href = resumeDownloadHref;
+      resumeDownloadLink.download = resumeFileName;
+      resumeDownloadLink.click();
+      setTerminalHistory((currentHistory) => [
+        ...currentHistory,
+        { command: enteredCommand, output: "Downloading resume.pdf" },
       ]);
       return;
     }
 
-    const path = Object.hasOwn(fileCommands, input)
-      ? fileCommands[input]
+    const targetFilePath = Object.hasOwn(
+      commandTargetFilePaths,
+      normalizedCommand,
+    )
+      ? commandTargetFilePaths[normalizedCommand]
       : undefined;
-    const output =
-      input === "help"
+    const commandOutput =
+      normalizedCommand === "help"
         ? "Type / to browse commands."
-        : input === "whoami"
-          ? "Zachary Lee · Senior Software Engineer · Kuala Lumpur"
-          : path
-            ? `Opening ${path}`
-            : `Unknown command: ${input}. Type / for recommendations.`;
+        : normalizedCommand === "whoami"
+          ? `${portfolioProfile.name} · ${portfolioProfile.title} · ${portfolioProfile.city}`
+          : targetFilePath
+            ? `Opening ${targetFilePath}`
+            : `Unknown command: ${normalizedCommand}. Type / for recommendations.`;
 
-    setHistory((current) => [...current, { command: entered, output }]);
-    if (path) onOpen(path);
-  };
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (suggestions.length) {
-      runCommand(`/${suggestions[selected]?.command ?? suggestions[0].command}`);
-    } else {
-      runCommand(command);
+    setTerminalHistory((currentHistory) => [
+      ...currentHistory,
+      { command: enteredCommand, output: commandOutput },
+    ]);
+    if (targetFilePath) {
+      onOpenFile(targetFilePath);
     }
   };
 
-  const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "ArrowDown" && suggestions.length) {
-      event.preventDefault();
-      setSelected((current) => (current + 1) % suggestions.length);
-    } else if (event.key === "ArrowUp" && suggestions.length) {
-      event.preventDefault();
-      setSelected((current) =>
-        (current - 1 + suggestions.length) % suggestions.length,
+  const submitTerminalCommand = (formEvent: FormEvent<HTMLFormElement>) => {
+    formEvent.preventDefault();
+    if (matchingSuggestions.length) {
+      runTerminalCommand(
+        `/${matchingSuggestions[selectedSuggestionIndex]?.command ?? matchingSuggestions[0].command}`,
       );
-    } else if (event.key === "Escape" && filter !== null) {
-      event.preventDefault();
-      setCommand("");
+    } else {
+      runTerminalCommand(commandInput);
+    }
+  };
+
+  const handleCommandInputKeyDown = (
+    keyboardEvent: KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (keyboardEvent.key === "ArrowDown" && matchingSuggestions.length) {
+      keyboardEvent.preventDefault();
+      setSelectedSuggestionIndex(
+        (currentIndex) => (currentIndex + 1) % matchingSuggestions.length,
+      );
+    } else if (keyboardEvent.key === "ArrowUp" && matchingSuggestions.length) {
+      keyboardEvent.preventDefault();
+      setSelectedSuggestionIndex(
+        (currentIndex) =>
+          (currentIndex - 1 + matchingSuggestions.length) %
+          matchingSuggestions.length,
+      );
+    } else if (keyboardEvent.key === "Escape" && suggestionQuery !== null) {
+      keyboardEvent.preventDefault();
+      setCommandInput("");
     }
   };
 
   return (
     <section
       aria-label="Terminal"
-      style={{ height }}
+      style={{ height: terminalHeightPx }}
       className="relative flex shrink-0 flex-col bg-titlebar"
     >
       <Resizer
         orientation="horizontal"
-        label="Resize terminal"
-        value={height}
-        min={120}
-        max={460}
-        onResize={(delta) =>
-          setHeight((current) => Math.min(460, Math.max(120, current + delta)))
+        resizerLabel="Resize terminal"
+        resizerValue={terminalHeightPx}
+        minimumValue={120}
+        maximumValue={460}
+        onResizeBy={(resizeDelta) =>
+          setTerminalHeightPx((currentHeight) =>
+            Math.min(460, Math.max(120, currentHeight + resizeDelta)),
+          )
         }
       />
       <header className="flex h-7 shrink-0 items-center justify-between border-b border-line px-3 font-mono text-[10px] uppercase tracking-wider text-dim">
         <span>
-          {mode === "claude" ? "Claude" : mode === "dino" ? "Offline game" : "Terminal"}
+          {terminalMode === "claude"
+            ? "Claude"
+            : terminalMode === "dino"
+              ? "Offline game"
+              : "Terminal"}
         </span>
-        {mode !== "shell" ? <span>Ctrl+C to exit</span> : null}
+        {terminalMode !== "shell" ? <span>Ctrl+C to exit</span> : null}
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-2 p-2">
-        {mode === "claude" ? (
-          <TerminalClaudeSession onExit={exitMode} />
-        ) : mode === "dino" ? (
-          <OfflineDinoGame onExit={exitMode} />
+        {terminalMode === "claude" ? (
+          <TerminalClaudeSession onExitSession={returnToShell} />
+        ) : terminalMode === "dino" ? (
+          <OfflineDinoGame onExitGame={returnToShell} />
         ) : (
           <>
             <div
-              ref={outputRef}
+              ref={terminalOutputRef}
               role="log"
               aria-label="Command history"
               onClick={() => commandInputRef.current?.focus()}
               className="scroll-area min-h-0 flex-1 cursor-text overflow-y-auto"
             >
               <pre className="m-0 min-h-0 w-full rounded-sm border border-line bg-shell p-2 font-mono text-[12px] leading-5 whitespace-pre-wrap coarse:text-[11px]">
-                {history.map((entry, index) => (
-                  <div key={index} className="whitespace-pre-wrap">
+                {terminalHistory.map((historyEntry, entryIndex) => (
+                  <div key={entryIndex} className="whitespace-pre-wrap">
                     <div>
                       <span className="text-brand">$</span>{" "}
                       <span
                         className={
-                          entry.command === "^C"
+                          historyEntry.command === "^C"
                             ? "text-[#f85149]"
                             : "text-[#9cdcfe]"
                         }
                       >
-                        {entry.command}
+                        {historyEntry.command}
                       </span>
                     </div>
-                    {entry.output ? (
-                      <div className={outputTone(entry)}>{entry.output}</div>
+                    {historyEntry.output ? (
+                      <div className={terminalOutputTone(historyEntry)}>
+                        {historyEntry.output}
+                      </div>
                     ) : null}
                   </div>
                 ))}
@@ -241,32 +296,44 @@ export default function TerminalPanel({
               </pre>
             </div>
             <form
-              onSubmit={submit}
+              onSubmit={submitTerminalCommand}
               className="relative flex h-8 shrink-0 items-center gap-2 font-mono text-xs"
             >
-              {suggestions.length ? (
+              {matchingSuggestions.length ? (
                 <ul
                   id="terminal-recommendations"
                   role="listbox"
                   aria-label="Command recommendations"
                   className="absolute right-0 bottom-full left-0 z-20 mb-1 max-h-40 overflow-y-auto rounded-md border border-line bg-panel p-1 shadow-xl"
                 >
-                  {suggestions.map((item, index) => (
+                  {matchingSuggestions.map((slashCommand, suggestionIndex) => (
                     <li
-                      key={item.command}
-                      id={`terminal-option-${index}`}
-                      ref={index === selected ? activeOptionRef : undefined}
+                      key={slashCommand.command}
+                      id={`terminal-option-${suggestionIndex}`}
+                      ref={
+                        suggestionIndex === selectedSuggestionIndex
+                          ? activeSuggestionRef
+                          : undefined
+                      }
                       role="option"
-                      aria-selected={selected === index}
+                      aria-selected={selectedSuggestionIndex === suggestionIndex}
                     >
                       <button
                         type="button"
-                        onClick={() => runCommand(`/${item.command}`)}
-                        className={`flex w-full items-center justify-between gap-4 rounded-sm px-2 py-1.5 text-left ${selected === index ? "bg-accent text-white" : "text-text hover:bg-panel-2"}`}
+                        onClick={() =>
+                          runTerminalCommand(`/${slashCommand.command}`)
+                        }
+                        className={`flex w-full items-center justify-between gap-4 rounded-sm px-2 py-1.5 text-left ${
+                          selectedSuggestionIndex === suggestionIndex
+                            ? "bg-accent text-white"
+                            : "text-text hover:bg-panel-2"
+                        }`}
                       >
-                        <span className="text-brand">/{item.command}</span>
+                        <span className="text-brand">
+                          /{slashCommand.command}
+                        </span>
                         <span className="truncate text-[11px] text-faint">
-                          {item.description}
+                          {slashCommand.description}
                         </span>
                       </button>
                     </li>
@@ -282,19 +349,23 @@ export default function TerminalPanel({
                 autoFocus
                 aria-label="Terminal command"
                 aria-activedescendant={
-                  suggestions.length ? `terminal-option-${selected}` : undefined
+                  matchingSuggestions.length
+                    ? `terminal-option-${selectedSuggestionIndex}`
+                    : undefined
                 }
                 aria-controls={
-                  suggestions.length ? "terminal-recommendations" : undefined
+                  matchingSuggestions.length
+                    ? "terminal-recommendations"
+                    : undefined
                 }
                 autoComplete="off"
                 spellCheck={false}
-                value={command}
-                onChange={(event) => {
-                  setCommand(event.target.value);
-                  setSelected(0);
+                value={commandInput}
+                onChange={(changeEvent) => {
+                  setCommandInput(changeEvent.target.value);
+                  setSelectedSuggestionIndex(0);
                 }}
-                onKeyDown={handleInputKeyDown}
+                onKeyDown={handleCommandInputKeyDown}
                 placeholder="type / to browse commands"
                 className="terminal-command-input min-w-0 flex-1 bg-transparent text-[#9cdcfe] outline-none placeholder:text-faint"
               />

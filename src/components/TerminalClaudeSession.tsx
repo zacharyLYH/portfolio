@@ -1,73 +1,81 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
-const steps = [
+const processingSteps = [
   "Discombobulating your request…",
   "Pondering the implications…",
   "Composing a truly brilliant response…",
 ];
 
-const suggestions = [
+const examplePrompts = [
   "What have you shipped recently?",
   "Why a code editor for a portfolio?",
   "What do you care about in a codebase?",
 ];
 
-const mascot = [
+const claudeMascot = [
   " ▐▛███▜▌",
   "▝▜█████▛▘",
   "  ▘▘ ▝▝",
 ].join("\n");
 
-export function TerminalClaudeSession({ onExit }: { onExit: () => void }) {
-  const [prompt, setPrompt] = useState("");
-  const [submitted, setSubmitted] = useState("");
-  const [step, setStep] = useState(-1);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useLayoutEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+export function TerminalClaudeSession({
+  onExitSession,
+}: {
+  onExitSession: () => void;
+}) {
+  const [draftPrompt, setDraftPrompt] = useState("");
+  const [submittedPrompt, setSubmittedPrompt] = useState("");
+  const [processingStepIndex, setProcessingStepIndex] = useState(-1);
+  const promptInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const handleGlobalKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (!event.ctrlKey || event.key.toLowerCase() !== "c") return;
-      event.preventDefault();
-      onExit();
+    const handleInterruptKeyDown = (
+      keyboardEvent: globalThis.KeyboardEvent,
+    ) => {
+      if (!keyboardEvent.ctrlKey || keyboardEvent.key.toLowerCase() !== "c") {
+        return;
+      }
+      keyboardEvent.preventDefault();
+      onExitSession();
     };
 
-    window.addEventListener("keydown", handleGlobalKeyDown, true);
-    return () => window.removeEventListener("keydown", handleGlobalKeyDown, true);
-  }, [onExit]);
+    window.addEventListener("keydown", handleInterruptKeyDown, true);
+    return () =>
+      window.removeEventListener("keydown", handleInterruptKeyDown, true);
+  }, [onExitSession]);
 
   useEffect(() => {
-    if (step < 0 || step >= steps.length) return;
-    const delay = window.setTimeout(() => setStep((current) => current + 1), 850);
-    return () => window.clearTimeout(delay);
-  }, [step]);
+    if (
+      processingStepIndex < 0 ||
+      processingStepIndex >= processingSteps.length
+    ) {
+      return;
+    }
+    const processingTimerId = window.setTimeout(
+      () => setProcessingStepIndex((currentStepIndex) => currentStepIndex + 1),
+      850,
+    );
+    return () => window.clearTimeout(processingTimerId);
+  }, [processingStepIndex]);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!prompt.trim()) return;
-    setSubmitted(prompt.trim());
-    setPrompt("");
-    setStep(0);
-    inputRef.current?.focus();
+  const submitPrompt = (formEvent: FormEvent<HTMLFormElement>) => {
+    formEvent.preventDefault();
+    if (!draftPrompt.trim()) return;
+    setSubmittedPrompt(draftPrompt.trim());
+    setDraftPrompt("");
+    setProcessingStepIndex(0);
+    promptInputRef.current?.focus();
   };
 
-  const startNewChat = () => {
-    setPrompt("");
-    setSubmitted("");
-    setStep(-1);
-    inputRef.current?.focus();
+  const startNewSession = () => {
+    setDraftPrompt("");
+    setSubmittedPrompt("");
+    setProcessingStepIndex(-1);
+    promptInputRef.current?.focus();
   };
 
-  const busy = step >= 0 && step < steps.length;
+  const isProcessing =
+    processingStepIndex >= 0 && processingStepIndex < processingSteps.length;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-[#3b3630] bg-[#161513] font-mono text-[11px] text-[#ece8e1]">
@@ -77,7 +85,7 @@ export function TerminalClaudeSession({ onExit }: { onExit: () => void }) {
             aria-hidden="true"
             className="mt-0.5 text-[9px] leading-[9px] text-[#d97757]"
           >
-            {mascot}
+            {claudeMascot}
           </pre>
           <div className="leading-[15px]">
             <p className="text-[12px] font-semibold text-[#f7f3ec]">
@@ -90,7 +98,7 @@ export function TerminalClaudeSession({ onExit }: { onExit: () => void }) {
         </div>
         <button
           type="button"
-          onClick={onExit}
+          onClick={onExitSession}
           className="shrink-0 rounded border border-[#3b3630] px-1.5 py-0.5 text-[10px] text-[#b3ada4] transition-colors hover:border-[#d97757] hover:text-[#f7f3ec]"
         >
           ctrl+c exit
@@ -101,7 +109,7 @@ export function TerminalClaudeSession({ onExit }: { onExit: () => void }) {
         aria-live="polite"
         className="scroll-area flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-2"
       >
-        {!submitted ? (
+        {!submittedPrompt ? (
           <>
             <div className="rounded-md border border-[#7c4b38] px-3 py-2">
               <p className="font-semibold text-[#f7f3ec]">
@@ -118,20 +126,20 @@ export function TerminalClaudeSession({ onExit }: { onExit: () => void }) {
               <p className="text-[10px] tracking-[0.08em] text-[#a8a29a] uppercase">
                 Try asking
               </p>
-              {suggestions.map((suggestion) => (
+              {examplePrompts.map((examplePrompt) => (
                 <button
-                  key={suggestion}
+                  key={examplePrompt}
                   type="button"
                   onClick={() => {
-                    setPrompt(suggestion);
-                    inputRef.current?.focus();
+                    setDraftPrompt(examplePrompt);
+                    promptInputRef.current?.focus();
                   }}
                   className="block w-full truncate text-left text-[#b3ada4] transition-colors hover:text-[#f7f3ec]"
                 >
                   <span aria-hidden="true" className="text-[#d97757]">
                     ❯
                   </span>{" "}
-                  {suggestion}
+                  {examplePrompt}
                 </button>
               ))}
             </div>
@@ -142,18 +150,18 @@ export function TerminalClaudeSession({ onExit }: { onExit: () => void }) {
               <span aria-hidden="true" className="text-[#d97757]">
                 ❯
               </span>{" "}
-              <span className="text-[#f7f3ec]">{submitted}</span>
+              <span className="text-[#f7f3ec]">{submittedPrompt}</span>
             </p>
-            {busy ? (
+            {isProcessing ? (
               <p className="mt-2 flex items-center gap-1.5 text-[#d97757]">
                 <span aria-hidden="true" className="claude-spinner">
                   ✻
                 </span>
-                {steps[step]}
+                {processingSteps[processingStepIndex]}
                 <span className="text-[#8f8a82]">(ctrl+c to interrupt)</span>
               </p>
             ) : null}
-            {step === steps.length ? (
+            {processingStepIndex === processingSteps.length ? (
               <div className="mt-2 flex flex-col gap-1">
                 <p className="text-[#f7f3ec]">
                   <span aria-hidden="true" className="text-[#7ee787]">
@@ -166,7 +174,7 @@ export function TerminalClaudeSession({ onExit }: { onExit: () => void }) {
                 </p>
                 <button
                   type="button"
-                  onClick={startNewChat}
+                  onClick={startNewSession}
                   className="mt-1 w-fit rounded border border-[#4a443d] px-2 py-0.5 text-[10px] text-[#b3ada4] transition-colors hover:border-[#d97757] hover:text-[#f7f3ec]"
                 >
                   Start over
@@ -177,21 +185,21 @@ export function TerminalClaudeSession({ onExit }: { onExit: () => void }) {
         )}
       </div>
 
-      <form onSubmit={submit} className="shrink-0 px-3 pb-2">
+      <form onSubmit={submitPrompt} className="shrink-0 px-3 pb-2">
         <div className="rounded-md border border-[#4a443d] bg-[#1c1a17] px-2.5 py-1.5 transition-colors focus-within:border-[#d97757]">
           <div className="flex items-center gap-2">
             <span aria-hidden="true" className="shrink-0 text-[#d97757]">
               ❯
             </span>
             <input
-              ref={inputRef}
+              ref={promptInputRef}
               autoFocus
               aria-label="Message Claude"
               autoComplete="off"
-              value={prompt}
-              onChange={(event) => setPrompt(event.target.value)}
+              value={draftPrompt}
+              onChange={(changeEvent) => setDraftPrompt(changeEvent.target.value)}
               placeholder={
-                submitted
+                submittedPrompt
                   ? "Reply to Claude…"
                   : 'Try "how does this portfolio work?"'
               }
@@ -210,7 +218,7 @@ export function TerminalClaudeSession({ onExit }: { onExit: () => void }) {
             <button
               type="submit"
               aria-label="Send message"
-              disabled={!prompt.trim()}
+              disabled={!draftPrompt.trim()}
               className="rounded bg-[#d97757] px-2 py-0.5 font-semibold text-[#1c1a17] transition-opacity disabled:opacity-30"
             >
               enter ⏎

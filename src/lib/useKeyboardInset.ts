@@ -2,43 +2,46 @@ import { useEffect } from "react";
 
 export function useKeyboardInset() {
   useEffect(() => {
-    const viewport = window.visualViewport;
-    if (!viewport) {
+    const visualViewport = window.visualViewport;
+    if (!visualViewport) {
       return;
     }
 
-    const update = () => {
-      const inset = Math.max(
+    const updateKeyboardInset = () => {
+      const keyboardInsetPx = Math.max(
         0,
-        window.innerHeight - viewport.height - viewport.offsetTop,
+        window.innerHeight - visualViewport.height - visualViewport.offsetTop,
       );
-      const keyboardOpen = inset > 120;
+      const isKeyboardOpen = keyboardInsetPx > 120;
       document.documentElement.style.setProperty(
         "--keyboard-inset",
-        `${Math.round(inset)}px`,
+        `${Math.round(keyboardInsetPx)}px`,
       );
-      document.documentElement.classList.toggle("keyboard-open", keyboardOpen);
+      document.documentElement.classList.toggle(
+        "keyboard-open",
+        isKeyboardOpen,
+      );
 
-      if (keyboardOpen) {
+      if (isKeyboardOpen) {
         requestAnimationFrame(() => {
-          const focused = document.activeElement;
+          const focusedElement = document.activeElement;
           if (
-            focused instanceof HTMLElement &&
-            focused.closest(".mail-composer")
+            focusedElement instanceof HTMLElement &&
+            focusedElement.closest(".mail-composer")
           ) {
-            focused.scrollIntoView({ block: "nearest" });
+            focusedElement.scrollIntoView({ block: "nearest" });
           }
         });
       }
     };
 
-    update();
-    viewport.addEventListener("resize", update);
-    viewport.addEventListener("scroll", update);
+    updateKeyboardInset();
+    visualViewport.addEventListener("resize", updateKeyboardInset);
+    visualViewport.addEventListener("scroll", updateKeyboardInset);
 
     return () => {
-      viewport.removeEventListener("resize", update);
-      viewport.removeEventListener("scroll", update);
+      visualViewport.removeEventListener("resize", updateKeyboardInset);
+      visualViewport.removeEventListener("scroll", updateKeyboardInset);
       document.documentElement.style.removeProperty("--keyboard-inset");
       document.documentElement.classList.remove("keyboard-open");
     };

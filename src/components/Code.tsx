@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Highlight, type PrismTheme } from "prism-react-renderer";
 import { ExternalLink } from "./ExternalLink";
 
-const theme: PrismTheme = {
+const prismTheme: PrismTheme = {
   plain: { color: "#f0f0f0" },
   styles: [
     { types: ["comment", "prolog", "doctype", "cdata"], style: { color: "#6a9955" } },
@@ -23,54 +23,60 @@ const theme: PrismTheme = {
   ],
 };
 
-const urlPattern = /(https?:\/\/[^\s"'`<>]+|[\w.+-]+@[\w-]+\.[\w.-]+)/g;
+const linkableTokenPattern =
+  /(https?:\/\/[^\s"'`<>]+|[\w.+-]+@[\w-]+\.[\w.-]+)/g;
 
-function linkify(text: string): ReactNode[] {
-  const parts = text.split(urlPattern);
-  return parts.map((part, index) =>
-    index % 2 === 1 ? (
+function renderLinkedTokens(tokenText: string): ReactNode[] {
+  const textParts = tokenText.split(linkableTokenPattern);
+  return textParts.map((textPart, partIndex) =>
+    partIndex % 2 === 1 ? (
       <ExternalLink
-        key={index}
-        href={part.startsWith("http") ? part : `mailto:${part}`}
+        key={partIndex}
+        linkHref={textPart.startsWith("http") ? textPart : `mailto:${textPart}`}
+        linkContent={textPart}
         className="text-brand underline-offset-2 hover:underline"
-      >
-        {part}
-      </ExternalLink>
+      />
     ) : (
-      part
+      textPart
     ),
   );
 }
 
 export default function Code({
-  code,
-  language,
+  sourceCode,
+  prismLanguageName,
 }: {
-  code: string;
-  language: string;
+  sourceCode: string;
+  prismLanguageName: string;
 }) {
   return (
     <Highlight
-      theme={theme}
-      code={code.replace(/\n$/, "")}
-      language={language}
+      theme={prismTheme}
+      code={sourceCode.replace(/\n$/, "")}
+      language={prismLanguageName}
     >
       {({ tokens, getLineProps, getTokenProps }) => (
         <pre
-          data-highlighted={language}
+          data-highlighted={prismLanguageName}
           className="scroll-area min-h-0 w-full flex-1 overflow-auto py-1.5 font-mono text-[14px] leading-[19px]"
         >
-          {tokens.map((line, lineIndex) => (
-            <div key={lineIndex} {...getLineProps({ line })} className="table-row">
+          {tokens.map((lineTokens, lineIndex) => (
+            <div
+              key={lineIndex}
+              {...getLineProps({ line: lineTokens })}
+              className="table-row"
+            >
               <span className="table-cell w-8 pr-3 text-right text-[#8b949e] select-none">
                 {lineIndex + 1}
               </span>
               <span className="table-cell break-words whitespace-pre-wrap">
-                {line.map((token, tokenIndex) => {
-                  const { children, ...props } = getTokenProps({ token });
+                {lineTokens.map((prismToken, tokenIndex) => {
+                  const { children, ...tokenProps } = getTokenProps({
+                    token: prismToken,
+                  });
                   return (
-                    <span key={tokenIndex} {...props}>
-                      {linkify(children)}
+                    <span key={tokenIndex} {...tokenProps}>
+                      {renderLinkedTokens(children)}
                     </span>
                   );
                 })}
