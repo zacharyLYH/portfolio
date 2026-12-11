@@ -21,7 +21,7 @@ test("terminal accepts typing and offers slash commands", async ({ page }, info)
     "aria-selected",
     "true",
   );
-  for (let index = 0; index < 6; index += 1) {
+  for (let index = 0; index < 7; index += 1) {
     await input.press("ArrowDown");
   }
   await expect(terminal.getByRole("option", { name: /clear/ })).toHaveAttribute(
@@ -35,7 +35,7 @@ test("terminal accepts typing and offers slash commands", async ({ page }, info)
   await expect(page.getByRole("heading", { name: /Hi, I'm Zachary/i })).toBeVisible();
   await input.fill("/projects");
   await input.press("Enter");
-  await expect(page.getByText("projects/atlas-dashboard.md")).toBeVisible();
+  await expect(page.getByText("projects/burrow-ai.md")).toBeVisible();
 
   const blockCaret = await input.evaluate((element) =>
     CSS.supports("caret-shape", "block")

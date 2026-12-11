@@ -31,7 +31,7 @@ test("project file view matches the approved layout", async ({ page }, info) => 
   await page.goto("/");
   await waitForTerminal(page, info.project.name);
   await page.getByRole("button", { name: /View projects/ }).click();
-  await expect(page.getByText("Atlas Dashboard", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("BurrowAI", { exact: false }).first()).toBeVisible();
   await expect(page.locator('pre[data-highlighted="markdown"]')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 

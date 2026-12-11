@@ -126,7 +126,7 @@ test("runtime metrics stay within budgets", async ({ page }, info) => {
     return Math.round(performance.now() - start);
   });
 
-  await expect(page.getByText("Atlas Dashboard", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("BurrowAI", { exact: false }).first()).toBeVisible();
   expect(perf.lcpMs).toBeGreaterThan(0);
   expect(perf.lcpMs).toBeLessThanOrEqual(1500);
   expect(perf.fcpMs).toBeGreaterThan(0);

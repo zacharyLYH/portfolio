@@ -40,7 +40,9 @@ test("orientation prompt appears only in narrow portrait", async ({ page }, info
       "animation-name",
       "cue-phone-tilt",
     );
-    await expect(prompt).toHaveCSS("animation-name", "rainbow-orbit");
+    await expect(prompt).toHaveCSS("animation-name", "none");
+    await expect(prompt).toHaveCSS("background-image", "none");
+    await expect(prompt).toHaveCSS("border-top-width", "1px");
     await expect(page.getByText(/Portrait Orientation Lock/)).toBeVisible();
   } else {
     await expect(prompt).toBeHidden();

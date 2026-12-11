@@ -26,18 +26,41 @@ export interface Profile {
 
 export const profile: Profile = {
   name: "Zachary Lee",
-  role: "Senior Software Engineer",
-  tagline: "Fast interfaces, honest copy, tools that get out of the way.",
+  role: "Senior Software Engineer at Grab",
+  tagline: "Product-minded engineer building AI-native products.",
   intro:
-    "I build thoughtful web products and care about the boring parts: performance, accessibility, and code that the next person can read.",
-  introHighlight: "thoughtful web products",
-  location: "Singapore · remote friendly",
+    "I'm more of the guy who spots a common problem I or other people keep hitting, then goes and finds a technical solution for it. Turning ambiguous ideas into something that actually ships is the fun part for me.",
+  introHighlight: "ambiguous ideas",
+  location: "Kuala Lumpur, MY · remote friendly",
 };
 
+const pathOrder = [
+  "README.md",
+  "about.md",
+  "experience/senior-software-engineer-grab.md",
+  "experience/backend-software-engineer-grab.md",
+  "experience/full-stack-software-engineer-accenture.md",
+  "projects/burrow-ai.md",
+  "projects/blurt.md",
+  "projects/internet-use.md",
+  "projects/point-n-tell-ui.md",
+  "projects/localhost-ai.md",
+  "community/radical-thinkers.md",
+  "community/asb-aitkl-hackathon.md",
+  "community/aws-certified.md",
+  "community/google-workspace-hackathon.md",
+  "skills.json",
+  "social.ts",
+  "resume.pdf",
+];
+
 function byPath(a: string, b: string): number {
-  if (a === "README.md") return -1;
-  if (b === "README.md") return 1;
-  return a.localeCompare(b);
+  const position = (path: string) => {
+    const index = pathOrder.indexOf(path);
+    return index === -1 ? pathOrder.length : index;
+  };
+  const difference = position(a) - position(b);
+  return difference !== 0 ? difference : a.localeCompare(b);
 }
 
 export function buildTree(paths: string[]): TreeNode[] {
@@ -84,23 +107,28 @@ export interface QuickAction {
 export const quickActions: QuickAction[] = [
   {
     label: "View projects",
-    description: "Two case studies",
-    path: "projects/atlas-dashboard.md",
+    description: "Check out what I do for fun",
+    path: "projects/burrow-ai.md",
   },
   {
     label: "Read about me",
-    description: "Background and focus",
+    description: "Nitty gritty about me",
     path: "about.md",
   },
   {
+    label: "Community",
+    description: "My community contributions",
+    path: "community/radical-thinkers.md",
+  },
+  {
     label: "Social",
-    description: "Email and GitHub",
+    description: "Get in contact with me",
     path: "social.ts",
   },
 ];
 
 export const recentPaths = [
-  "projects/atlas-dashboard.md",
-  "experience/acme-senior.md",
+  "projects/burrow-ai.md",
+  "experience/senior-software-engineer-grab.md",
   "skills.json",
 ];

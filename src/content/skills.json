@@ -1,6 +1,5 @@
 {
-  "languages": ["TypeScript", "JavaScript", "Go", "SQL"],
-  "frontend": ["React", "Vite", "CSS", "accessibility"],
-  "platform": ["Node", "Git", "CI", "performance budgets"],
-  "craft": ["design systems", "technical writing", "mentoring"]
+  "systems": ["distributed systems design", "database design", "API design", "observability"],
+  "ai": ["agentic systems", "evaluation", "retrieval", "applied AI"],
+  "product": ["developer experience", "technical communication"]
 }

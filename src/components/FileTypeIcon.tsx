@@ -1,4 +1,4 @@
-import { FileIcon } from "lucide-react";
+import { FileIcon, FileText } from "lucide-react";
 import jsonIcon from "@/assets/icons/json.svg";
 import markdownIcon from "@/assets/icons/markdown.svg";
 import pythonIcon from "@/assets/icons/python.svg";
@@ -22,6 +22,15 @@ export function FileTypeIcon({
 }) {
   const extension = path.split(".").pop() ?? "";
   const src = icons[extension];
+
+  if (extension === "pdf") {
+    return (
+      <FileText
+        aria-hidden="true"
+        className={cn("size-4 shrink-0 text-[#f85149]", className)}
+      />
+    );
+  }
 
   if (!src) {
     return <FileIcon aria-hidden="true" className={cn("size-4", className)} />;

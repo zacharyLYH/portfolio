@@ -28,7 +28,9 @@ function folderIds(nodes: TreeNode[]): string[] {
 }
 
 const elements = toElements(tree);
-const expandedItems = folderIds(tree);
+const expandedItems = folderIds(
+  tree.filter((node) => node.path === "experience"),
+);
 
 export function Explorer({
   width,

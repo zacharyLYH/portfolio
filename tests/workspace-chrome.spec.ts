@@ -9,12 +9,28 @@ test("explorer exposes the portfolio tree", async ({ page }) => {
   await expect(explorer.getByRole("button", { name: /about\.md/ })).toBeVisible();
   await expect(explorer.getByRole("button", { name: /social\.ts/ })).toBeVisible();
 
+  await expect(
+    explorer.getByRole("button", { name: /senior-software-engineer-grab\.md/ }),
+  ).toBeVisible();
+  await expect(
+    explorer.getByRole("button", { name: /burrow-ai\.md/ }),
+  ).toBeHidden();
+
   const projects = explorer.getByRole("button", { name: "projects", exact: true });
-  await expect(explorer.getByRole("button", { name: /atlas-dashboard\.md/ })).toBeVisible();
   await projects.click();
-  await expect(explorer.getByRole("button", { name: /atlas-dashboard\.md/ })).toBeHidden();
+  await expect(explorer.getByRole("button", { name: /burrow-ai\.md/ })).toBeVisible();
   await projects.click();
-  await expect(explorer.getByRole("button", { name: /atlas-dashboard\.md/ })).toBeVisible();
+  await expect(explorer.getByRole("button", { name: /burrow-ai\.md/ })).toBeHidden();
+});
+
+test("resume pdf renders in the editor", async ({ page }) => {
+  await page.goto("/");
+
+  const explorer = page.getByRole("complementary", { name: "Explorer" });
+  await explorer.getByRole("button", { name: /resume\.pdf/ }).click();
+
+  await expect(page.locator('iframe[title="Resume PDF"]')).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download" })).toBeVisible();
 });
 
 test("activity bar toggles the explorer", async ({ page }) => {
@@ -40,7 +56,9 @@ test("tabs open, activate, and close with the x button", async ({ page }) => {
   const tabBar = page.getByRole("navigation", { name: "Open editors" });
   const tab = tabBar.getByRole("button", { name: "about.md", exact: true });
   await expect(tab).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("heading", { name: "About" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "About", exact: true }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Close about.md" }).click();
   await expect(tab).toHaveCount(0);
@@ -57,12 +75,12 @@ test("global search finds content and opens a file", async ({ page }) => {
   const input = page.getByRole("textbox", { name: "Search files" });
   await expect(input).toBeVisible();
 
-  await input.fill("Atlas");
+  await input.fill("Burrow");
   await page
-    .getByRole("button", { name: "projects/atlas-dashboard.md line 1" })
+    .getByRole("button", { name: "projects/burrow-ai.md line 1" })
     .click();
 
-  await expect(page.getByRole("heading", { name: "Atlas Dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "BurrowAI" })).toBeVisible();
 });
 
 test("status bar shows editor state", async ({ page }) => {

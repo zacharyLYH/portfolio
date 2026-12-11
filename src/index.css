@@ -68,11 +68,6 @@
   --input: #3a3a3a;
   --ring: #4daafc;
   --radius: 0.125rem;
-  --color-1: oklch(66.2% 0.225 25.9);
-  --color-2: oklch(60.4% 0.26 302);
-  --color-3: oklch(69.6% 0.165 251);
-  --color-4: oklch(80.2% 0.134 225);
-  --color-5: oklch(90.7% 0.231 133);
 }
 
 @theme inline {
@@ -485,8 +480,20 @@
   padding-left: 22px;
 }
 
+.markdown ul {
+  list-style: disc;
+}
+
+.markdown ol {
+  list-style: decimal;
+}
+
 .markdown li {
   margin: 2px 0;
+}
+
+.markdown li::marker {
+  color: var(--color-text);
 }
 
 .markdown strong {
@@ -570,34 +577,19 @@
   }
 }
 
-@property --rainbow-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
 .orientation-prompt {
   position: fixed;
   top: 50%;
   left: 50%;
   z-index: 50;
   width: min(80vw, 19rem);
-  padding: 2px;
   transform: translate(-50%, -50%);
+  border: 1px solid var(--color-line);
   border-radius: 0.9rem;
   overflow: hidden;
   pointer-events: none;
   white-space: normal;
-  background: conic-gradient(
-    from var(--rainbow-angle),
-    var(--color-1),
-    var(--color-2),
-    var(--color-3),
-    var(--color-4),
-    var(--color-5),
-    var(--color-1)
-  );
-  animation: rainbow-orbit 4.5s linear infinite;
+  background: var(--color-panel);
   box-shadow: 0 20px 60px rgb(0 0 0 / 55%);
 }
 
@@ -610,13 +602,11 @@
   align-items: center;
   gap: 0.45rem;
   padding: 1.25rem 1.3rem 1.3rem;
-  border: 1px solid rgb(255 255 255 / 14%);
-  border-radius: 0.78rem;
-  background: rgb(24 24 24 / 96%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%);
+  border: 0;
+  border-radius: 0.9rem;
+  background: var(--color-panel);
   color: #fff;
   text-align: center;
-  backdrop-filter: blur(8px);
 }
 
 .orientation-prompt-phone-wrap {
@@ -698,12 +688,6 @@
   color: #fff;
 }
 
-@keyframes rainbow-orbit {
-  to {
-    --rainbow-angle: 360deg;
-  }
-}
-
 @keyframes cue-phone-tilt {
   0%,
   16% {
@@ -771,12 +755,4 @@
   .editor-cursor {
     animation: none;
   }
-}
-
-.dark {
-  --color-1: oklch(66.2% 0.225 25.9);
-  --color-2: oklch(60.4% 0.26 302);
-  --color-3: oklch(69.6% 0.165 251);
-  --color-4: oklch(80.2% 0.134 225);
-  --color-5: oklch(90.7% 0.231 133);
 }

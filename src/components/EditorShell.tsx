@@ -22,6 +22,7 @@ const languageByExtension: Record<string, string> = {
   ts: "TypeScript",
   py: "Python",
   json: "JSON",
+  pdf: "PDF",
 };
 
 function languageFor(path: string | null): string {

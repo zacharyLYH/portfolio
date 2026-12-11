@@ -63,6 +63,33 @@ function Pane({
   );
 }
 
+function PdfView({ path }: { path: string }) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col bg-shell">
+      <div className="flex h-[22px] shrink-0 items-center gap-1 border-b border-line px-3 text-[12px] text-dim coarse:text-[11px]">
+        <FileTypeIcon path={path} className="size-3.5" />
+        <span className="truncate">{path}</span>
+        <span aria-hidden="true" className="text-faint">
+          ›
+        </span>
+        <span className="shrink-0 text-text">Preview</span>
+        <a
+          href={`/${path}`}
+          download={path === "resume.pdf" ? "Zachary-Lee-Resume.pdf" : path}
+          className="ml-auto rounded-full border border-line px-2 py-0.5 font-mono text-[10px] text-brand transition-colors hover:border-[#4daafc] hover:text-white"
+        >
+          Download
+        </a>
+      </div>
+      <iframe
+        src={`/${path}`}
+        title="Resume PDF"
+        className="min-h-0 w-full flex-1 bg-white"
+      />
+    </div>
+  );
+}
+
 export function FileView({ path }: { path: string }) {
   const content = files[path] ?? "This file has no content yet.";
   const extension = path.split(".").pop() ?? "";
@@ -70,6 +97,10 @@ export function FileView({ path }: { path: string }) {
   const markdown = extension === "md";
   const containerRef = useRef<HTMLDivElement>(null);
   const [ratio, setRatio] = useState(50);
+
+  if (path === "resume.pdf") {
+    return <PdfView path={path} />;
+  }
 
   const source = language ? (
     <Suspense fallback={<Raw content={content} />}>

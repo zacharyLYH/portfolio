@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { GitFork } from "lucide-react";
 import {
   HoverCard,
   HoverCardContent,
@@ -15,6 +16,14 @@ function describe(href: string): {
 } {
   if (href.startsWith("mailto:")) {
     return { kind: "mail", title: href.slice(7), hint: "opens a draft" };
+  }
+
+  if (href.startsWith("/") && href.endsWith(".pdf")) {
+    return {
+      kind: "web",
+      title: href.split("/").pop() ?? href,
+      hint: "downloads",
+    };
   }
 
   try {
@@ -34,16 +43,41 @@ function Bar({ className }: { className: string }) {
   return <span className={`block rounded-full bg-white/15 ${className}`} />;
 }
 
-function Preview({ kind, email }: { kind: PreviewKind; email: string }) {
+function Preview({
+  kind,
+  email,
+  href,
+}: {
+  kind: PreviewKind;
+  email: string;
+  href: string;
+}) {
   if (kind === "github") {
+    const handle = (() => {
+      try {
+        return new URL(href).pathname.replace(/^\/+|\/+$/g, "") || "profile";
+      } catch {
+        return "profile";
+      }
+    })();
+
     return (
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <span className="size-5 rounded-full bg-white/20" />
-          <Bar className="h-1.5 w-16" />
+          <span className="grid size-7 place-items-center rounded-full bg-white/10 text-text">
+            <GitFork aria-hidden="true" className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <div className="truncate text-[12px] font-medium text-text">
+              @{handle}
+            </div>
+            <div className="text-[10px] text-faint">GitHub profile</div>
+          </div>
           <span className="ml-auto h-1.5 w-10 rounded-full bg-[#4daafc]/70" />
         </div>
-        <Bar className="h-1.5 w-3/4" />
+        <p className="text-[11px] leading-snug text-dim">
+          Public repositories, code, and experiments.
+        </p>
         <div className="space-y-1.5 pt-1">
           {[0, 1, 2].map((row) => (
             <div key={row} className="flex items-center gap-2">
@@ -125,15 +159,17 @@ export function ExternalLink({
   const { compose } = useMail();
   const { kind, title, hint } = describe(href);
   const mail = kind === "mail";
+  const download = href.startsWith("/") && href.endsWith(".pdf");
 
   return (
     <HoverCard openDelay={220} closeDelay={60}>
       <HoverCardTrigger asChild>
         <a
           href={href}
-          {...(mail
+          {...(mail || download
             ? {}
             : { target: "_blank", rel: "noopener noreferrer" })}
+          {...(download ? { download: "" } : {})}
           className={className}
           onClick={
             mail
@@ -161,7 +197,7 @@ export function ExternalLink({
           </span>
         </div>
         <div className="px-3 py-3">
-          <Preview kind={kind} email={title} />
+          <Preview kind={kind} email={title} href={href} />
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-2">
           <span className="truncate font-mono text-[10px] text-faint">

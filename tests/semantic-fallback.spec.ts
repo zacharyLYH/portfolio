@@ -15,7 +15,14 @@ test("intro stays readable without JavaScript", async ({ browser }, info) => {
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Projects" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Social" })).toBeVisible();
-  await expect(page.getByText("Senior Software Engineer focused on fast")).toBeVisible();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Portfolio sections" })
+      .getByRole("link", { name: "Resume" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Product-minded engineer building AI-native products"),
+  ).toBeVisible();
 
   await context.close();
 });

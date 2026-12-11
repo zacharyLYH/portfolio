@@ -443,7 +443,7 @@ const File = forwardRef<
         variant="ghost"
         disabled={!isSelectable}
         className={cn(
-          "h-6 w-full min-w-0 justify-start gap-1.5 rounded-sm px-1 text-left text-[13px] font-normal text-text transition-colors hover:bg-accent hover:text-text coarse:text-[11px]",
+          "h-6 w-full min-w-0 justify-start gap-1.5 rounded-sm px-1 text-left text-[13px] font-normal text-text transition-colors hover:bg-accent hover:text-text has-[>svg]:px-1 coarse:text-[11px]",
           {
             "bg-[#0b4a7d] text-white hover:bg-[#155c94] hover:text-white":
               isSelected && isSelectable,

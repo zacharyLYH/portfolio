@@ -12,21 +12,37 @@ function fileName(path: string): string {
 }
 
 function Intro() {
-  const [before, after] = profile.intro.split(profile.introHighlight);
-  if (after === undefined) return profile.intro;
+  const highlight = "actually ships";
+  const [before, rest] = profile.intro.split(profile.introHighlight);
+  if (rest === undefined) return profile.intro;
+  const [middle, after] = rest.split(highlight);
   return (
     <>
       {before}
       <Highlighter
-        action="highlight"
-        color="rgba(77, 170, 252, 0.28)"
+        action="underline"
+        color="#FF9800"
         iterations={1}
         strokeWidth={2}
         animationDuration={900}
       >
         {profile.introHighlight}
       </Highlighter>
-      {after}
+      {middle}
+      {after !== undefined ? (
+        <>
+          <Highlighter
+            action="highlight"
+            color="rgba(77, 170, 252, 0.35)"
+            iterations={2}
+            padding={3}
+            animationDuration={900}
+          >
+            {highlight}
+          </Highlighter>
+          {after}
+        </>
+      ) : null}
     </>
   );
 }
@@ -70,6 +86,16 @@ export function Welcome({ onOpen }: { onOpen: (path: string) => void }) {
             <p className="welcome-intro mt-1.5 max-w-[38rem] text-[13px] leading-relaxed text-dim coarse:text-[11px]">
               <Intro />
             </p>
+            <a
+              href="/resume.pdf"
+              download="Zachary-Lee-Resume.pdf"
+              className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-2 px-3 py-1.5 font-mono text-[11px] text-text transition-colors hover:border-[#4daafc] hover:text-white focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 coarse:text-[10px]"
+            >
+              Download resume
+              <span aria-hidden="true" className="text-faint">
+                ↓
+              </span>
+            </a>
           </div>
 
           <VideoIntro />

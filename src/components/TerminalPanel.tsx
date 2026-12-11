@@ -15,7 +15,7 @@ const initialHistory: Entry[] = [
 const fileCommands: Record<string, string> = {
   readme: "README.md",
   about: "about.md",
-  projects: "projects/atlas-dashboard.md",
+  projects: "projects/burrow-ai.md",
   social: "social.ts",
 };
 
@@ -33,6 +33,7 @@ const baseRecommendations: Recommendation[] = [
   { command: "readme", description: "Return to the welcome page" },
   { command: "about", description: "Open the about page" },
   { command: "projects", description: "Explore a project" },
+  { command: "resume", description: "Download my resume (PDF)" },
   { command: "social", description: "Open email and GitHub links" },
   { command: "whoami", description: "A quick introduction" },
   { command: "claude", description: "Start a playful Claude session" },
@@ -126,6 +127,18 @@ export default function TerminalPanel({
       return;
     }
 
+    if (input === "resume") {
+      const link = document.createElement("a");
+      link.href = "/resume.pdf";
+      link.download = "Zachary-Lee-Resume.pdf";
+      link.click();
+      setHistory((current) => [
+        ...current,
+        { command: entered, output: "Downloading resume.pdf" },
+      ]);
+      return;
+    }
+
     const path = Object.hasOwn(fileCommands, input)
       ? fileCommands[input]
       : undefined;
@@ -133,7 +146,7 @@ export default function TerminalPanel({
       input === "help"
         ? "Type / to browse commands."
         : input === "whoami"
-          ? "Zachary Lee · Senior Software Engineer · Singapore"
+          ? "Zachary Lee · Senior Software Engineer · Kuala Lumpur"
           : path
             ? `Opening ${path}`
             : `Unknown command: ${input}. Type / for recommendations.`;

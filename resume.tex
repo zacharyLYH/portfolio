@@ -1,0 +1,176 @@
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{iftex}
+
+
+%----------FONT OPTIONS----------
+\usepackage{charter}
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\ifPDFTeX
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-3pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Zachary Lee} \\ \vspace{1pt}
+    \small +60 166103713 $|$ \href{mailto:leeyihong03@gmail.com}{\underline{leeyihong03@gmail.com}} $|$ 
+    \href{https://portfolio.bytesbylyh.dev}{\underline{portfolio.bytesbylyh.dev}} $|$
+    \href{https://github.com/zacharyLYH}{\underline{github.com/zacharyLYH}}
+\end{center}
+
+
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Senior Software Engineer}{Oct 2026 -- Present}
+      {Grab}{Kuala Lumpur, MY}
+      \resumeItemListStart
+        \resumeItem{Designed and shipped \textbf{ScatterGather Engine}, a distributed map/reduce engine that now powers \textbf{AV moderation} at \textbf{500 jobs/day} across video and PDF, with per-stage observability and fewer retry gaps.}
+        \resumeItem{Shipped self-serve merchant moderation and a Slack-native \textbf{ConMod AI agent}, handling \textbf{600+ merchant moderation change requests}; cut ops turnaround from \textbf{1 day to $<$5 min}, removed \textbf{\textasciitilde30 eng-hours/month}, and enforced authN/authZ via token exchange on internal OIDC/IAM.}
+        \resumeItem{Self-initiated Drishti portal revamp and e-commerce bulk appeal; unblocked the e-commerce team and cut appeal turnaround from \textbf{2 days to $<$5 min}, removing \textbf{\textasciitilde1K manual work items}.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Backend Software Engineer}{Nov 2024 -- Sep 2026}
+      {Grab}{Kuala Lumpur, MY}
+      \resumeItemListStart
+        \resumeItem{Spearheaded \textbf{cognition-backend} deprecation into cognition-api across \textbf{3 infrastructure teams}; migrated \textbf{150 QPS}, removed a gRPC hop (p99 down 20ms), and cut \textbf{\textasciitilde2 eng-weeks/quarter} of maintenance plus \textbf{\textasciitilde\$1K/year}.}
+        \resumeItem{Built manual-moderation autocomplete + cache, auto-clearing \textbf{$>$50\% of 2M items} and keeping \textbf{33\%} out of the manual queue; cut moderator workload \textbf{$>$50\%}.}
+        \resumeItem{Designed \textbf{conmodeventstream SDK} for event-sourced tracing; now holds \textbf{trillions of rows} for investigations and improvement loops, with Parquet compression keeping storage cheap.}
+        \resumeItem{Migrated denylist vectors from Milvus to \textbf{PGVector}, cutting FindVector latency \textbf{400ms $\rightarrow$ 20ms} (\textbf{95\% faster}) and consolidating vector search onto Postgres.}
+        \resumeItem{Cut cognition-api Datadog spend \textbf{66\%} (\textbf{\$15 $\rightarrow$ \$5/day}) with tighter tags, new dashboards, and alert runbooks.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Full Stack Software Engineer}{Sep 2023 -- Nov 2024}
+      {Accenture}{Kuala Lumpur, MY}
+      \resumeItemListStart
+        \resumeItem{Developed and maintained a Docker-based microservice platform spanning \textbf{48 services} across 9 environments for multiple clients.}
+        \resumeItem{Cut bug resolution time \textbf{25\%} by coordinating QA and engineering on requirements and application issues; top ticket resolver in \textbf{5 consecutive sprints}.}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+
+%-----------PROJECTS-----------
+\section{Projects}
+    \resumeSubHeadingListStart
+        \resumeProjectHeading
+          {\textbf{BurrowAI} $|$ \emph{TypeScript, React, Hono, LangGraph, SQLite, Docker}}{Nov 2026 -- Present}
+          \resumeItemListStart
+            \resumeItem{Shipped a cloud-synced, BYOK research workspace where every answer branches into an infinite canvas, replacing linear chat with a navigable tree of research. Used by \textbf{50+ users}. Live at \href{https://burrowai.bytesbylyh.dev/}{\underline{burrowai.bytesbylyh.dev}}.}
+            \resumeItem{Engineered a LangGraph agent loop (generate $\leftrightarrow$ search $\rightarrow$ validate $\leftrightarrow$ repair $\rightarrow$ stream) that screens sources before the first token and streams Markdown with citations and follow-ups.}
+            \resumeItem{Shipped branching from any answer or text selection, server-persisted canvas state, standalone HTML export, and PWA push notifications; deployed behind Cloudflare Tunnels on a self-hosted Mac mini.}
+          \resumeItemListEnd
+        \resumeProjectHeading
+          {\textbf{Blurt} $|$ \emph{Go, React, Redis Streams, SQLite, Docker}}{Oct 2026 -- Nov 2026}
+          \resumeItemListStart
+            \resumeItem{Built a self-hosted, voice-first reminder system that turns one recording into a reminder, a memory, or both. Used by \textbf{20+ users}. Live at \href{https://blurt.bytesbylyh.dev/}{\underline{blurt.bytesbylyh.dev}}.}
+            \resumeItem{Designed a Redis Streams job queue backed by SQLite durability and crash recovery, so captures survive restarts; held p95 end-to-end latency under \textbf{2s}.}
+            \resumeItem{Shipped a three-layer eval harness (L1--L3) that scores prompts against real models; lifted planner pass rate from \textbf{61\% to 94\%} and cut prompt regressions by \textbf{80\%}.}
+          \resumeItemListEnd
+        \resumeProjectHeading
+          {\textbf{internet-use} $|$ \emph{Python, FastAPI, SearXNG, Chrome, SQLite, Docker}}{Aug 2026 -- Present}
+          \resumeItemListStart
+            \resumeItem{Built an OpenAI-compatible search, scrape, and transcription API that returns clean Markdown from a query or URL, dropping into any OpenAI SDK client with zero code changes. Live at \href{https://internetuse.bytesbylyh.dev/}{\underline{internetuse.bytesbylyh.dev}}.}
+            \resumeItem{Parallelized page fetches across 5 workers with per-domain backoff and a full request budget, cutting median response time by \textbf{40\%} across \textbf{1K+ searches}.}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+%-----------COMMUNITY & INITIATIVES-----------
+\section{Community \& Initiatives}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Host, Radical Thinkers}{: run a recurring conversation series and built the host console + event flow. \href{https://radicalthinkers.bytesbylyh.dev/}{\underline{radicalthinkers.bytesbylyh.dev}}} \\
+     \textbf{2nd Place, ASB x AITKL Hackathon 2025}{: placed against \textbf{15 opposing teams} in an 8-hour build.} \\
+     \textbf{AWS Certified Developer Associate (DVA-C02)}{: Jul 2024.} \\
+     \textbf{Judge, Google Workspace Hackathon 2024}{: adjudicated \textbf{1,000+ participants} across \textbf{300+ teams}.} \\
+    }}
+ \end{itemize}
+%-------------------------------------------
+\end{document}
