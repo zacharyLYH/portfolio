@@ -4,41 +4,30 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import { useMail } from "@/lib/mail-context";
 
 type PreviewKind = "github" | "linkedin" | "mail" | "web";
 
-function describe(href: string): { title: string; hint: string } {
+function describe(href: string): {
+  kind: PreviewKind;
+  title: string;
+  hint: string;
+} {
   if (href.startsWith("mailto:")) {
-    return { title: href.slice(7), hint: "opens a draft" };
+    return { kind: "mail", title: href.slice(7), hint: "opens a draft" };
   }
 
   try {
-    const url = new URL(href);
-    return {
-      title: url.hostname.replace(/^www\./, ""),
-      hint: "opens in a new tab",
-    };
+    const host = new URL(href).hostname.replace(/^www\./, "");
+    const kind: PreviewKind = host.includes("github")
+      ? "github"
+      : host.includes("linkedin")
+        ? "linkedin"
+        : "web";
+    return { kind, title: host, hint: "opens in a new tab" };
   } catch {
-    return { title: href, hint: "opens in a new tab" };
+    return { kind: "web", title: href, hint: "opens in a new tab" };
   }
-}
-
-function kindOf(href: string): PreviewKind {
-  if (href.startsWith("mailto:")) {
-    return "mail";
-  }
-  try {
-    const host = new URL(href).hostname;
-    if (host.includes("github")) {
-      return "github";
-    }
-    if (host.includes("linkedin")) {
-      return "linkedin";
-    }
-  } catch {
-    return "web";
-  }
-  return "web";
 }
 
 function Bar({ className }: { className: string }) {
@@ -133,8 +122,8 @@ export function ExternalLink({
   children: ReactNode;
   className?: string;
 }) {
-  const { title, hint } = describe(href);
-  const kind = kindOf(href);
+  const { compose } = useMail();
+  const { kind, title, hint } = describe(href);
   const mail = kind === "mail";
 
   return (
@@ -142,20 +131,18 @@ export function ExternalLink({
       <HoverCardTrigger asChild>
         <a
           href={href}
-          target="_blank"
-          rel="noopener noreferrer"
+          {...(mail
+            ? {}
+            : { target: "_blank", rel: "noopener noreferrer" })}
           className={className}
-          onClick={(event) => {
-            if (!mail) {
-              return;
-            }
-            event.preventDefault();
-            window.dispatchEvent(
-              new CustomEvent("open-mail", {
-                detail: { to: href.slice(7) },
-              }),
-            );
-          }}
+          onClick={
+            mail
+              ? (event) => {
+                  event.preventDefault();
+                  compose(title);
+                }
+              : undefined
+          }
         >
           {children}
         </a>

@@ -38,18 +38,22 @@ test("project file view matches the approved layout", async ({ page }, info) => 
   await expect(page).toHaveScreenshot("project.png");
 });
 
-test("mail composer matches the approved layout", async ({ page }, info) => {
+test("email opens the approved composition state", async ({ page }, info) => {
   await page.goto("/");
   await waitForTerminal(page, info.project.name);
   await page.getByRole("button", { name: /Social/ }).click();
-  await page.evaluate(() => {
-    window.dispatchEvent(
-      new CustomEvent("open-mail", {
-        detail: { to: "leeyihong03@gmail.com" },
-      }),
-    );
-  });
-  await expect(page.getByRole("dialog", { name: "New message" })).toBeVisible();
+  await page
+    .getByRole("region", { name: "Source" })
+    .getByRole("link", { name: /leeyihong03@gmail\.com/ })
+    .click();
+
+  if (info.project.name === "mobile-landscape") {
+    await expect(
+      page.getByRole("dialog", { name: "Rotate to portrait" }),
+    ).toBeVisible();
+  } else {
+    await expect(page.getByRole("dialog", { name: "New message" })).toBeVisible();
+  }
   await page.evaluate(() => document.fonts.ready);
 
   await expect(page).toHaveScreenshot("mail.png");

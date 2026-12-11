@@ -30,22 +30,19 @@ test("editor canvas stays landscape in every scenario", async ({ page }, info) =
   }
 });
 
-test("rotate cue appears only in narrow portrait", async ({ page }, info) => {
+test("orientation prompt appears only in narrow portrait", async ({ page }, info) => {
   await page.goto("/");
 
-  const cue = page.locator(".rotate-cue");
+  const prompt = page.locator(".orientation-prompt");
   if (info.project.name === "mobile-portrait") {
-    await expect(cue).toBeVisible();
-    await expect(page.locator(".rotate-cue-phone")).toHaveCSS(
+    await expect(prompt).toBeVisible();
+    await expect(page.locator(".orientation-prompt-phone")).toHaveCSS(
       "animation-name",
       "cue-phone-tilt",
     );
-    await expect(page.locator(".rotate-cue-frame")).toHaveCSS(
-      "animation-name",
-      "rainbow-orbit",
-    );
+    await expect(prompt).toHaveCSS("animation-name", "rainbow-orbit");
     await expect(page.getByText(/Portrait Orientation Lock/)).toBeVisible();
   } else {
-    await expect(cue).toBeHidden();
+    await expect(prompt).toBeHidden();
   }
 });

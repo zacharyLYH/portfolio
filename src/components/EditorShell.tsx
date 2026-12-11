@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Explorer } from "./Explorer";
 import { FileTypeIcon } from "./FileTypeIcon";
-import { MailComposer } from "./MailComposer";
 import { Resizer } from "./Resizer";
 import { SearchPanel } from "./SearchPanel";
 import { StatusBar } from "./StatusBar";
@@ -351,7 +350,6 @@ export function EditorShell() {
       </div>
 
       <StatusBar language={languageFor(activePath)} />
-      <MailComposer />
     </div>
   );
 }

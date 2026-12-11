@@ -1,3 +1,5 @@
+import { contentPaths } from "./content";
+
 export interface FileNode {
   kind: "file";
   name: string;
@@ -31,21 +33,6 @@ export const profile: Profile = {
   introHighlight: "thoughtful web products",
   location: "Singapore · remote friendly",
 };
-
-const contentPaths = [
-  "README.md",
-  "about.md",
-  "social.ts",
-  "education/bsc-computer-science.md",
-  "education/self-directed.md",
-  "experience/acme-senior.md",
-  "experience/indie-engineer.md",
-  "projects/atlas-dashboard.md",
-  "projects/pulse-cli.md",
-  "scripts/health_check.py",
-  "scripts/welcome.ts",
-  "skills.json",
-];
 
 function byPath(a: string, b: string): number {
   if (a === "README.md") return -1;

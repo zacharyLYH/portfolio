@@ -1,11 +1,12 @@
 import { EditorShell } from "./components/EditorShell";
-import { RotateCue } from "./components/RotateCue";
+import { MailProvider } from "./components/MailProvider";
 
 export default function App() {
   return (
     <div className="app-host">
-      <EditorShell />
-      <RotateCue />
+      <MailProvider>
+        <EditorShell />
+      </MailProvider>
     </div>
   );
 }

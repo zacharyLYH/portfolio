@@ -128,20 +128,6 @@
   100% {
     transform: translateZ(0) rotate(360deg);
     }
-  }
-  --animate-rainbow: rainbow var(--speed, 2s) infinite linear;
-  --color-color-5: var(--color-5);
-  --color-color-4: var(--color-4);
-  --color-color-3: var(--color-3);
-  --color-color-2: var(--color-2);
-  --color-color-1: var(--color-1);
-  @keyframes rainbow {
-  0% {
-    background-position: 0%;
-    }
-  100% {
-    background-position: 200%;
-    }
   }}
 
 @layer components {
@@ -584,126 +570,132 @@
   }
 }
 
-.rotate-cue-frame {
-  display: none;
-}
-
 @property --rainbow-angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
 
-@media (orientation: portrait) and (max-width: 900px) and (pointer: coarse) {
-  .rotate-cue-frame {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    z-index: 50;
-    display: block;
-    width: min(80vw, 19rem);
-    height: auto;
-    padding: 2px;
-    transform: translate(-50%, -50%);
-    border-radius: 0.9rem;
-    overflow: hidden;
-    pointer-events: none;
-    white-space: normal;
-    background: conic-gradient(
-      from var(--rainbow-angle),
-      var(--color-1),
-      var(--color-2),
-      var(--color-3),
-      var(--color-4),
-      var(--color-5),
-      var(--color-1)
-    );
-    animation: rainbow-orbit 4.5s linear infinite;
-    box-shadow: 0 20px 60px rgb(0 0 0 / 55%);
-  }
+.orientation-prompt {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  width: min(80vw, 19rem);
+  padding: 2px;
+  transform: translate(-50%, -50%);
+  border-radius: 0.9rem;
+  overflow: hidden;
+  pointer-events: none;
+  white-space: normal;
+  background: conic-gradient(
+    from var(--rainbow-angle),
+    var(--color-1),
+    var(--color-2),
+    var(--color-3),
+    var(--color-4),
+    var(--color-5),
+    var(--color-1)
+  );
+  animation: rainbow-orbit 4.5s linear infinite;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 55%);
+}
 
-  .rotate-cue {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 1.25rem 1.3rem 1.3rem;
-    border: 1px solid rgb(255 255 255 / 14%);
-    border-radius: 0.78rem;
-    background: rgb(24 24 24 / 96%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%);
-    color: #fff;
-    text-align: center;
-    backdrop-filter: blur(8px);
-  }
+.orientation-prompt-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 1.25rem 1.3rem 1.3rem;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 0.78rem;
+  background: rgb(24 24 24 / 96%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%);
+  color: #fff;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
 
-  .rotate-cue-phone-wrap {
-    display: grid;
-    width: 3.7rem;
-    height: 3.7rem;
-    place-items: center;
-    margin-bottom: 0.15rem;
-  }
+.orientation-prompt-phone-wrap {
+  display: grid;
+  width: 3.7rem;
+  height: 3.7rem;
+  place-items: center;
+  margin-bottom: 0.15rem;
+}
 
-  .rotate-cue-phone {
-    width: 1.8rem;
-    height: 3.1rem;
-    color: #e8e8e8;
-    transform-origin: center;
-    animation: cue-phone-tilt 3.4s ease-in-out infinite;
-  }
+.orientation-prompt-phone {
+  width: 1.8rem;
+  height: 3.1rem;
+  color: #e8e8e8;
+  transform-origin: center;
+  animation: cue-phone-tilt 3.4s ease-in-out infinite;
+}
 
-  .rotate-cue-title {
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.3;
-    color: #fff;
-  }
+.orientation-prompt-phone.is-portrait {
+  animation-name: cue-phone-tilt-to-portrait;
+}
 
-  .rotate-cue-sub {
-    max-width: 25ch;
-    font-size: 0.8rem;
-    line-height: 1.4;
-    color: rgb(255 255 255 / 68%);
-    white-space: normal;
-  }
+.orientation-prompt-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fff;
+}
 
-  .rotate-cue-lock {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    margin-top: 0.35rem;
-    padding-top: 0.7rem;
-    border-top: 1px solid rgb(255 255 255 / 12%);
-    text-align: left;
-    font-size: 0.68rem;
-    line-height: 1.35;
-    color: rgb(255 255 255 / 55%);
-  }
+.orientation-prompt-body {
+  max-width: 25ch;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 68%);
+  white-space: normal;
+}
 
-  .rotate-cue-lock strong {
-    color: rgb(255 255 255 / 82%);
-    font-weight: 600;
-  }
+.orientation-prompt-lock {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  text-align: left;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: rgb(255 255 255 / 55%);
+}
 
-  .rotate-cue-lock-icon {
-    width: 2.5rem;
-    height: 2.5rem;
-    flex: none;
-    border-radius: 0.55rem;
-    background-image: url("/icons/orientation-lock.png");
-    background-position: center;
-    background-size: cover;
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
-  }
+.orientation-prompt-lock strong {
+  color: rgb(255 255 255 / 82%);
+  font-weight: 600;
+}
 
-  .keyboard-open .rotate-cue-frame,
-  .mail-open .rotate-cue-frame {
-    display: none;
-  }
+.orientation-prompt-lock-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 0.55rem;
+  background-image: url("/icons/orientation-lock.png");
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
+}
+
+.orientation-prompt-cancel {
+  pointer-events: auto;
+  height: 1.8rem;
+  margin-top: 0.15rem;
+  border-radius: 0.45rem;
+  padding-inline: 0.7rem;
+  font-size: 0.72rem;
+  color: rgb(255 255 255 / 78%);
+}
+
+.orientation-prompt-cancel:hover {
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
 }
 
 @keyframes rainbow-orbit {
@@ -726,6 +718,19 @@
   }
 }
 
+@keyframes cue-phone-tilt-to-portrait {
+  0%,
+  16% {
+    transform: rotate(-90deg);
+  }
+  52%,
+  78% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-90deg);
+  }
+}
 
 .mail-composer {
   bottom: calc(1rem + 1.375rem + var(--keyboard-inset, 0px));
@@ -748,31 +753,7 @@
    always portrait in its own coordinate space. */
 @media (pointer: coarse) {
   .mail-composer {
-    width: min(22rem, calc(100vw - 2rem), calc(100dvh - 7rem));
-  }
-}
-
-@media (pointer: coarse) and (orientation: landscape) {
-  .mail-frame {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    z-index: 50;
-    display: block;
-    width: 100dvh;
-    height: 100dvw;
-    transform: translate(-50%, -50%) rotate(-90deg);
-    transform-origin: center;
-    pointer-events: none;
-  }
-
-  .mail-frame .mail-composer {
-    position: absolute;
-    right: 1rem;
-    bottom: calc(1rem + 1.375rem + var(--keyboard-inset, 0px));
-    width: min(22rem, calc(100% - 2rem));
-    max-height: calc(100% - 2rem - 1.375rem - var(--keyboard-inset, 0px));
-    pointer-events: auto;
+    width: min(22rem, calc(100vw - 2rem));
   }
 }
 
@@ -786,7 +767,7 @@
     transition-duration: 0.001ms !important;
   }
 
-  .rotate-cue-phone,
+  .orientation-prompt-phone,
   .editor-cursor {
     animation: none;
   }

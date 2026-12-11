@@ -10,3 +10,5 @@ export const files: Record<string, string> = Object.fromEntries(
     content,
   ]),
 );
+
+export const contentPaths = Object.keys(files);

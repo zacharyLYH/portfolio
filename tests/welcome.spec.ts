@@ -40,7 +40,7 @@ test("welcome actions open project and social files", async ({ page }) => {
   await expect(github).toHaveAttribute("target", "_blank");
 });
 
-test("email links open a closable compose card", async ({ page }) => {
+test("email links open a closable compose card", async ({ page }, info) => {
   await page.goto("/");
 
   await page.getByRole("button", { name: /Social/ }).click();
@@ -48,6 +48,13 @@ test("email links open a closable compose card", async ({ page }) => {
     .getByRole("region", { name: "Source" })
     .getByRole("link", { name: /leeyihong03@gmail\.com/ })
     .click();
+
+  if (info.project.name === "mobile-landscape") {
+    await expect(
+      page.getByRole("dialog", { name: "Rotate to portrait" }),
+    ).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
 
   const composer = page.getByRole("dialog", { name: "New message" });
   await expect(composer).toBeVisible();
