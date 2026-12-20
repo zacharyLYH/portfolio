@@ -4,7 +4,7 @@ I've never really been a writer. Most of my writing has been text messages, scho
 
 ## Why write?
 
-The self-centered reason is that I want people who find my website to think I'm a sophisticated, thoughtful person with great opinions and insights. More importantly, I've come to appreciate writing as a form of self-expression, especially when it's about who you are. (In contrast, writing about the strengths and weaknesses of a programming language, for example, doesn't feel quite as personal or creative to me. This is something I won't be doing in my blog.) 
+The self-centered reason is that I want people who find my website to think I'm a sophisticated, thoughtful person with great opinions and insights. More importantly, I've come to appreciate writing as a form of self-expression, especially when what you write is a strong reflection of your beliefs and state of mind. (In contrast, writing about the strengths and weaknesses of a programming language, for example, doesn't feel quite as personal or creative to me. This is something I won't be doing in my blog.) 
 
 ## What will I write about?
 
