@@ -1,20 +1,16 @@
-# About
+# Who am I?
 
-Most of what I enjoy is spotting a common problem I or other people keep hitting, then going off to find a technical solution for it. Turning ambiguous ideas into something that actually ships is the fun part for me.
+You already know I'm a software engineer. But a résumé can't show you everything about who I am.
 
-## What I care about
-- **Leverage:** if some glue work is slowing a small team down, I'd rather remove it than keep paying for it.
-- **Clarity:** write the doc, name the thing properly, leave the code readable for the next person.
-- **Follow-through:** if the problem is fuzzy, I'll take it from "we should maybe do this" to something running in production.
+At work, I build distributed systems. Outside work, I make software that improves my everyday life. You can find more in the [Projects](https://portfolio.bytesbylyh.dev/projects/burrow-ai) section. I'm also an avid reader, and I enjoy new experiences because I think novelty makes life more meaningful and memorable. I'm a self-described foodie, but also a bit of a biohacker and health nut. (Unfortunately, good food doesn't always come with good health.)
 
-## Selected work
-- **Grab:** I built ScatterGather for AV moderation, a Slack-native ConMod AI agent that cut merchant moderation turnaround from a day to under five minutes, and a self-initiated Drishti revamp that unblocked e-commerce bulk appeals.
-- **Before Grab:** I worked on a Docker-based microservice platform at Accenture.
-- **On my own:** BurrowAI, Blurt, internet-use, point-n-tell-ui, and localhost-ai. Mostly things I wanted to exist.
+I see myself as perceptive, intuitive, and shrewd. Growing up in a high-context Asian culture taught me to read situations well, though it didn't always teach me to communicate clearly. Meeting people from different cultures and backgrounds helped me become a stronger communicator and appreciate how much precision and clarity matter in thought and speech. The combination of being a clear thinker and the ability reading between the lines helps me explain things clearly and get to the heart of a problem.
 
-I get a kick out of observability, good tooling, and systems that stay boring in the right places.
+There's more I'd like to share, but there's only so much I can fit here. Get to know me through my [writings](https://portfolio.bytesbylyh.dev/writings/hello-world), and if you'd like to talk, reach out through my [socials](https://portfolio.bytesbylyh.dev/social).
 
-## Elsewhere
-- [GitHub](https://github.com/zacharyLYH)
-- I host **Radical Thinkers**.
-- AWS Certified Developer Associate (DVA-C02).
+## Non-tech things I'm actively working on
+1. Learning about the physics of clean energy
+2. Reading more in Mandarin
+3. Revisiting A-level pure mathematics and statistics
+4. Growing [RadicalThinkers](https://portfolio.bytesbylyh.dev/community/radical-thinkers)
+5. Travelling and talking to strangers

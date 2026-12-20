@@ -141,10 +141,6 @@ export function VideoIntro() {
           )}
         </button>
       ) : null}
-      <span className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] text-white/80 uppercase backdrop-blur-sm">
-        <span className="size-1.5 rounded-full bg-[#d97757]" aria-hidden="true" />
-        Intro · 8 sec
-      </span>
     </figure>
   );
 }

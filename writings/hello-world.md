@@ -1,20 +1,11 @@
-# Hello, writings
+# Hello!
 
-This is a starter post. Replace it with your first real blog whenever you're ready.
+I've never really been a writer. Most of my writing has been text messages, schoolwork, emails, or work documents. As far as I can remember, I've never written a blog post or posted on X. So why start now?
 
-## How this folder works
+## Why write?
 
-- Every `.md` file under `writings/` is a blog post.
-- Nested folders become nested folders in the Explorer writings folder.
-- The build copies the folder structure exactly, then the browser fetches posts only when you open them.
-- Posts are fetched with `no-store`, so the browser does not keep a cached copy.
+The self-centered reason is that I want people who find my website to think I'm a sophisticated, thoughtful person with great opinions and insights. More importantly, I've come to appreciate writing as a form of self-expression, especially when it's about who you are. (In contrast, writing about the strengths and weaknesses of a programming language, for example, doesn't feel quite as personal or creative to me. This is something I won't be doing in my blog.) 
 
-## Writing a post
+## What will I write about?
 
-Create a file anywhere under `writings/`, then start it with an `#` heading:
-
-```md
-# Your title
-
-Your first paragraph.
-```
+I'm treating this website as my blog. I'll write about whatever comes to mind. Each piece will probably be short and direct, but still have enough context to make sense. I promise my writing won't be AI-generated; at most, I'll use AI to polish it while keeping my own voice clear. I think those goals reflect me: direct, unwilling to go in circles, and sincere.

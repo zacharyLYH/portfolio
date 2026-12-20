@@ -2,4 +2,4 @@
 
 **2025**
 
-Won 2nd place at the 8-hour ASB x AITKL Hackathon, competing against **15 opposing teams** (16 total).
+Placed second at the eight-hour ASB x AITKL Hackathon, competing against **15 other teams** (**16 teams** total).

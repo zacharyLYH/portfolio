@@ -53,15 +53,15 @@ export default function WritingsPreview({
     .slice(0, 4);
 
   return (
-    <section aria-labelledby="writings-heading" className="mt-6">
+    <section aria-labelledby="writings-heading" className="min-w-0">
       <h2
         id="writings-heading"
         className="text-[11px] tracking-[0.08em] text-dim uppercase coarse:text-[9px]"
       >
         Writings
       </h2>
-      <Card className="mt-1.5 gap-0 overflow-hidden rounded-lg border-line py-0 shadow-none">
-        <ul>
+      <Card className="mt-1.5 gap-0 overflow-hidden rounded-xl border-line py-0 shadow-none">
+        <ul className="scroll-area max-w-full overflow-x-auto">
           {recentWritings.map((writingEntry) => (
             <li
               key={writingEntry.path}
@@ -70,10 +70,10 @@ export default function WritingsPreview({
               <Button
                 variant="ghost"
                 onClick={() => onOpenFile(writingPathOf(writingEntry.path))}
-                className="h-auto w-full justify-start gap-2 rounded-none px-3 py-1.5 text-left hover:bg-panel-2"
+                className="h-auto min-w-full w-max justify-start gap-2 rounded-lg px-3 py-1.5 text-left hover:bg-panel-2"
               >
                 <FileTypeIcon filePath={writingEntry.path} />
-                <span className="min-w-0 truncate font-mono text-[12px] font-normal text-text coarse:text-[10px]">
+                <span className="max-w-[16rem] min-w-0 truncate font-mono text-[12px] font-normal text-text coarse:text-[10px]">
                   {writingEntry.title}
                 </span>
               </Button>

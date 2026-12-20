@@ -5,10 +5,10 @@
 **Stack:** Go, React, Redis Streams, SQLite, Docker
 
 ## Why I built it
-I kept wanting to capture a thought without opening a notes app, especially when I'm walking or driving. The friction was the whole problem.
+Some things are important enough to remember, but not important enough to open your calendar app and spend 15 seconds writing them down. Maybe you need to take out the trash in the morning or pick up mustard while you're out shopping. The friction is all the taps it takes to set a reminder. Voice felt like the right way to blurt out the clutter in your mind. Apple's Siri wasn't working well for me, so I built my own.
 
 ## What it is
-A self-hosted, voice-first reminder system. One recording becomes a reminder, a memory, or both. Redis Streams handles the jobs, SQLite keeps things durable, and there's crash recovery so a capture doesn't disappear if something restarts.
+A self-hosted, voice-first reminder system. One recording can become a reminder, a memory, or both. Redis Streams handles background jobs, SQLite stores the data durably, and crash recovery keeps a capture from disappearing if a service restarts.
 
 ## How it's going
-It's used by **20+ people**. p95 end-to-end latency is under **2s**. I also built a three-layer eval harness (L1–L3) that scores prompts against real models; it lifted planner pass rate from **61% to 94%** and cut prompt regressions by **80%**.
+More than **20 people** use it, and p95 end-to-end latency is under **2s**. I also built a three-layer evaluation harness (L1–L3) that scores prompts against real models. It raised the planner pass rate from **61% to 94%** and cut prompt regressions by **80%**.

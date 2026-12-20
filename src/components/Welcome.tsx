@@ -147,44 +147,46 @@ export function Welcome({
           </ul>
         </nav>
 
-        <section aria-labelledby="recent-heading" className="mt-6">
-          <h2
-            id="recent-heading"
-            className="text-[11px] tracking-[0.08em] text-dim uppercase coarse:text-[9px]"
-          >
-            Recent
-          </h2>
-          <Card className="mt-1.5 gap-0 overflow-hidden rounded-lg border-line py-0 shadow-none">
-            <ul>
-              {recentlyOpenedPaths.map((recentFilePath) => (
-                <li
-                  key={recentFilePath}
-                  className="border-b border-line last:border-b-0"
-                >
-                  <Button
-                    variant="ghost"
-                    onClick={() => onOpenFile(recentFilePath)}
-                    className="h-auto w-full justify-start gap-2 rounded-none px-3 py-1.5 text-left hover:bg-panel-2"
+        <div className="welcome-previews mt-6 grid gap-4">
+          <section aria-labelledby="recent-heading" className="min-w-0">
+            <h2
+              id="recent-heading"
+              className="text-[11px] tracking-[0.08em] text-dim uppercase coarse:text-[9px]"
+            >
+              Recent
+            </h2>
+            <Card className="mt-1.5 gap-0 overflow-hidden rounded-xl border-line py-0 shadow-none">
+              <ul className="scroll-area max-w-full overflow-x-auto">
+                {recentlyOpenedPaths.map((recentFilePath) => (
+                  <li
+                    key={recentFilePath}
+                    className="border-b border-line last:border-b-0"
                   >
-                    <FileTypeIcon filePath={recentFilePath} />
-                    <span className="truncate font-mono text-[12px] font-normal text-text coarse:text-[10px]">
-                      {fileNameOf(recentFilePath)}
-                    </span>
-                    <span className="truncate font-mono text-[12px] font-normal text-faint coarse:text-[10px]">
-                      {recentFilePath.includes("/")
-                        ? recentFilePath.split("/").slice(0, -1).join("/")
-                        : "workspace"}
-                    </span>
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </section>
+                    <Button
+                      variant="ghost"
+                      onClick={() => onOpenFile(recentFilePath)}
+                      className="h-auto min-w-full w-max justify-start gap-2 rounded-lg px-3 py-1.5 text-left hover:bg-panel-2"
+                    >
+                      <FileTypeIcon filePath={recentFilePath} />
+                      <span className="max-w-[10rem] truncate font-mono text-[12px] font-normal text-text coarse:text-[10px]">
+                        {fileNameOf(recentFilePath)}
+                      </span>
+                      <span className="max-w-[8rem] truncate font-mono text-[12px] font-normal text-faint coarse:text-[10px]">
+                        {recentFilePath.includes("/")
+                          ? recentFilePath.split("/").slice(0, -1).join("/")
+                          : "workspace"}
+                      </span>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </section>
 
-        <Suspense fallback={null}>
-          <WritingsPreview onOpenFile={onOpenFile} />
-        </Suspense>
+          <Suspense fallback={null}>
+            <WritingsPreview onOpenFile={onOpenFile} />
+          </Suspense>
+        </div>
       </div>
     </div>
   );

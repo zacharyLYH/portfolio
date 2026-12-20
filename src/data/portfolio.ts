@@ -41,17 +41,17 @@ const profileIdentity = {
 export const portfolioProfile: PortfolioProfile = {
   ...profileIdentity,
   role: `${profileIdentity.title} at ${profileIdentity.company}`,
-  tagline: "Product-minded engineer building AI-native products.",
+  tagline: "Product-minded engineer building enterprise-scale distributed systems.",
   intro: [
     {
-      text: "I'm more of the guy who spots a common problem I or other people keep hitting, then goes and finds a technical solution for it. Turning ",
+      text: "I like solving problems with a big impact. Turning ",
     },
-    { text: "ambiguous ideas", highlight: "underline" },
+    { text: "ambitious ideas", highlight: "underline" },
     { text: " into something that " },
     { text: "actually ships", highlight: "marker" },
-    { text: " is the fun part for me." },
+    { text: " is the value I bring." },
   ],
-  location: `${profileIdentity.city}, MY · remote friendly`,
+  location: `${profileIdentity.city}, MY · Remote friendly`,
 };
 
 const portfolioPathOrder: readonly string[] = Object.values(portfolioPaths);
@@ -127,7 +127,7 @@ interface WelcomeQuickAction {
 export const welcomeQuickActions: WelcomeQuickAction[] = [
   {
     label: "View projects",
-    description: "Check out what I do for fun",
+    description: "What I do for fun",
     path: portfolioPaths.burrowAi,
   },
   {
@@ -142,7 +142,7 @@ export const welcomeQuickActions: WelcomeQuickAction[] = [
   },
   {
     label: "Social",
-    description: "Get in contact with me",
+    description: "Come talk to me",
     path: portfolioPaths.social,
   },
 ];
