@@ -129,7 +129,7 @@ function TabStrip({
   return (
     <nav
       aria-label="Open editors"
-      className="scroll-area flex h-[35px] shrink-0 items-stretch overflow-x-auto border-b border-line bg-titlebar"
+      className="scroll-area flex h-[35px] min-w-0 shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-b border-line bg-titlebar"
     >
       {openFilePaths.map((filePath) => {
         const isActiveTab = filePath === activeFilePath;
@@ -145,7 +145,7 @@ function TabStrip({
               }
             }}
             className={cn(
-              "group relative flex h-full max-w-60 shrink-0 items-center border-r border-line",
+              "group relative flex h-full min-w-32 max-w-60 flex-[0_1_15rem] items-center border-r border-line",
               isActiveTab
                 ? "bg-shell text-white before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-brand"
                 : "bg-titlebar text-dim",
@@ -157,7 +157,7 @@ function TabStrip({
               title={fileLabel}
               onClick={() => onSelectFile(filePath)}
               className={cn(
-                "h-full min-w-0 justify-start gap-1.5 rounded-none pr-1 pl-2.5 text-[13px] font-normal coarse:text-[11px]",
+                "h-full min-w-0 flex-1 justify-start gap-1.5 overflow-hidden rounded-none pr-1 pl-2.5 text-[13px] font-normal coarse:text-[11px]",
                 isActiveTab
                   ? "bg-shell text-white hover:bg-shell hover:text-white"
                   : "text-dim hover:bg-shell hover:text-text",
