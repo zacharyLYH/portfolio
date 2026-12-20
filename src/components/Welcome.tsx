@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LineShadowText } from "@/components/ui/line-shadow-text";
@@ -16,6 +16,8 @@ import {
   welcomeQuickActions,
 } from "@/data/portfolio";
 import { fileNameOf } from "@/lib/file-type";
+
+const WritingsPreview = lazy(() => import("./WritingsPreview"));
 
 function IntroWithHighlights() {
   return portfolioProfile.intro.map((introSegment, segmentIndex) => {
@@ -179,6 +181,10 @@ export function Welcome({
             </ul>
           </Card>
         </section>
+
+        <Suspense fallback={null}>
+          <WritingsPreview onOpenFile={onOpenFile} />
+        </Suspense>
       </div>
     </div>
   );

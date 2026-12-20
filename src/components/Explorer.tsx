@@ -1,3 +1,4 @@
+import { useMemo, useRef, useState } from "react";
 import { ChevronDown, PanelLeftClose } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -5,23 +6,28 @@ import {
   type TreeViewElement,
 } from "@/components/ui/file-tree";
 import { portfolioTree, type PortfolioTreeNode } from "@/data/portfolio";
+import type { WritingTreeNode } from "@/data/writings";
 import { cn } from "@/lib/utils";
 
-function toTreeElements(treeNodes: PortfolioTreeNode[]): TreeViewElement[] {
+const WRITINGS_FOLDER_ID = "writings";
+
+function toTreeElements(
+  treeNodes: readonly (PortfolioTreeNode | WritingTreeNode)[],
+): TreeViewElement[] {
   return treeNodes.map((treeNode) =>
     treeNode.kind === "folder"
       ? {
           id: treeNode.path,
           name: treeNode.name,
           type: "folder",
-          children: toTreeElements(treeNode.children),
+          children: toTreeElements(treeNode.children ?? []),
         }
       : { id: treeNode.path, name: treeNode.name, type: "file" },
   );
 }
 
-const treeElements = toTreeElements(portfolioTree);
-// Only experience starts open; projects and community stay collapsed.
+const portfolioTreeElements = toTreeElements(portfolioTree);
+// Only experience starts open; projects, community, and writings stay collapsed.
 const initiallyExpandedFolderPaths = ["experience"];
 
 export function Explorer({
@@ -37,6 +43,92 @@ export function Explorer({
   onHidePanel: () => void;
   isHidden?: boolean;
 }) {
+  const [writingsChildren, setWritingsChildren] = useState<
+    TreeViewElement[] | null
+  >(null);
+  const [writingsLoadState, setWritingsLoadState] = useState<
+    "idle" | "loading" | "error"
+  >("idle");
+  const writingsRequestStarted = useRef(false);
+
+  const loadWritings = (treeElementId: string) => {
+    if (
+      treeElementId !== WRITINGS_FOLDER_ID ||
+      writingsChildren !== null ||
+      writingsRequestStarted.current
+    ) {
+      return;
+    }
+
+    writingsRequestStarted.current = true;
+    setWritingsLoadState("loading");
+
+    void import("@/data/writings")
+      .then(async (writings) => {
+        const index = await writings.loadWritingsIndex();
+        const elements = toTreeElements(
+          writings.buildWritingsTree(index.files),
+        );
+
+        setWritingsChildren(
+          elements.length > 0
+            ? elements
+            : [
+                {
+                  id: "writings-empty",
+                  name: "No writings yet",
+                  type: "file",
+                  isSelectable: false,
+                },
+              ],
+        );
+        setWritingsLoadState("idle");
+      })
+      .catch(() => setWritingsLoadState("error"))
+      .finally(() => {
+        writingsRequestStarted.current = false;
+      });
+  };
+
+  const writingsTreeElement = useMemo<TreeViewElement>(() => {
+    const children: TreeViewElement[] = writingsChildren ?? [
+      {
+        id: "writings-status",
+        name:
+          writingsLoadState === "error"
+            ? "Couldn't load writings"
+            : "Loading writings…",
+        type: "file",
+        isSelectable: false,
+      },
+    ];
+
+    return {
+      id: WRITINGS_FOLDER_ID,
+      name: WRITINGS_FOLDER_ID,
+      type: "folder",
+      children,
+    };
+  }, [writingsChildren, writingsLoadState]);
+
+  const treeElements = useMemo(() => {
+    const rootElements = [...portfolioTreeElements];
+    let writingsInsertIndex = rootElements.length;
+
+    for (let elementIndex = rootElements.length - 1; elementIndex >= 0; elementIndex -= 1) {
+      if (rootElements[elementIndex].type === "folder") {
+        writingsInsertIndex = elementIndex + 1;
+        break;
+      }
+    }
+
+    return [
+      ...rootElements.slice(0, writingsInsertIndex),
+      writingsTreeElement,
+      ...rootElements.slice(writingsInsertIndex),
+    ];
+  }, [writingsTreeElement]);
+
   return (
     <aside
       aria-label="Explorer"
@@ -69,6 +161,7 @@ export function Explorer({
           initialExpandedItems={initiallyExpandedFolderPaths}
           selectedId={activeFilePath}
           onSelect={onOpenFile}
+          onExpand={loadWritings}
           sort="none"
           indicator={false}
         />

@@ -21,6 +21,9 @@ test("welcome matches the approved layout", async ({ page }, info) => {
     page.getByRole("heading", { name: /Hi, I'm Zachary/i }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /Social/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Writings", exact: true }),
+  ).toBeVisible();
   await waitForTerminal(page, info.project.name);
   await page.evaluate(() => document.fonts.ready);
 
@@ -36,6 +39,37 @@ test("project file view matches the approved layout", async ({ page }, info) => 
   await page.evaluate(() => document.fonts.ready);
 
   await expect(page).toHaveScreenshot("project.png");
+});
+
+test("writing view matches the approved layout", async ({ page }) => {
+  await page.goto("/writings/hello-world");
+  await expect(
+    page.getByRole("heading", { name: "Hello, writings" }),
+  ).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  await expect(page).toHaveScreenshot("writing.png");
+});
+
+test("writings folder matches the approved layout", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Writings", exact: true }),
+  ).toBeVisible();
+  await waitForTerminal(page, info.project.name);
+
+  const explorer = page.getByRole("complementary", { name: "Explorer" });
+  await explorer
+    .getByRole("button", { name: "writings", exact: true })
+    .click();
+  await expect(
+    explorer.getByRole("button", { name: "hello-world.md", exact: true }),
+  ).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  await expect(page).toHaveScreenshot("writings-folder.png");
 });
 
 test("email opens the approved composition state", async ({ page }, info) => {

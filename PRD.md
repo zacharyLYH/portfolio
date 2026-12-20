@@ -29,7 +29,7 @@ Use “mobile portrait/landscape” only for the viewport/device state; use “e
 
 - **Stack:** Vite + React + TypeScript; static build served by a conventional web server. Use lightweight custom UI, not Monaco or a full editor library. React Compiler is optional optimization, not an SSG.
 - **Content:** local structured data, initially fictional and clearly marked mock content. Replace mock data with Zac's facts later without rebuilding interaction behavior.
-- **Workspace:** one page and one editor state; no route-based navigation.
+- **Workspace:** one editor workspace and one editor state; the active file is mirrored to the URL for shareable deep links. No separate route-driven pages.
 - **Mobile:** editor canvas always appears landscape. In portrait, rotate and resize the editor canvas with CSS; in landscape, show it head-on. The viewport may resize, but the editor's visual orientation remains landscape. A floating, gently pulsing rotate cue encourages landscape; it does not block use. No continue-in-portrait option. Disable pulse for reduced motion.
 - **Simulation:** terminal interactions are optional, authored, and clearly fictional. Never execute user input or imply real execution.
 - **Content animation:** use flowcharts/decision diagrams only where they explain a particular idea better than prose. Provide text equivalents and respect reduced motion.
@@ -41,6 +41,7 @@ Use “mobile portrait/landscape” only for the viewport/device state; use “e
 - `experience/`: one Markdown-style file per role.
 - `education/`: one Markdown-style file per qualification or learning entry.
 - `projects/`: project case studies with problem, role, approach, and outcome.
+- `writings/`: Markdown blog posts; nested folders mirror directly to URLs.
 - `skills.json`: skills grouped with context.
 - `social.ts`: real email and GitHub links presented as readable content.
 - `scripts/`: optional portfolio-themed terminal interactions; no real demos are assumed.
@@ -51,8 +52,8 @@ Start with clearly fictional placeholder content in every section so layout and 
 
 ### Workspace
 
-- Welcome view and Explorer are visible on desktop; welcome content immediately identifies Zac and links to Projects and Social.
-- Explorer folders expand/collapse by pointer and keyboard. Selecting a file opens it without page navigation.
+- Welcome view and Explorer are visible on desktop; welcome content immediately identifies Zac and links to Projects, Social, and recent writings.
+- Explorer folders expand/collapse by pointer and keyboard. Selecting a file opens it without page navigation and mirrors it to the URL; opening that URL restores the file.
 - Tabs can be opened and closed; closing the active tab selects a predictable neighbor or welcome view. Closing never deletes content.
 - Sidebar and bottom panel have bounded, keyboard-accessible resize handles and close/reset controls.
 - Editor zoom has in/out/reset controls; browser zoom remains untouched.
@@ -61,7 +62,7 @@ Start with clearly fictional placeholder content in every section so layout and 
 ### Portfolio content and special views
 
 - Markdown files have a source/preview control. On wide screens preview may be split; on narrow screens it replaces source.
-- Search covers all local portfolio content; results show file and context and open the selected file. Visible Search is required; `Ctrl/Cmd+Shift+F` may be supported. `Ctrl/Cmd+F` searches the current file without disrupting unrelated browser controls.
+- Search covers all local portfolio content and writings; results show file and context and open the selected file. Writing search loads the writings lazily and never uses browser cache. Visible Search is required; `Ctrl/Cmd+Shift+F` may be supported. `Ctrl/Cmd+F` searches the current file without disrupting unrelated browser controls.
 - The terminal offers curated commands (`help`, `whoami`, `about`, `projects`, `social`, and `clear`). File commands open portfolio content. Unknown commands return help; nothing is executed.
 - Selected project stories may use an animated flowchart/decision diagram with a readable text equivalent and a skip/show-text action.
 - Theme toggle supports system default. Command palette and other editor details are optional after core tasks.

@@ -1,9 +1,9 @@
-import { useMemo, type RefObject } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 import { PanelLeftClose, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FileTypeIcon } from "./FileTypeIcon";
 import { fileContentsByPath } from "@/data/content";
-import { cn } from "@/lib/utils";
+import { loadWritingsContent } from "@/data/writings";
 
 const MAX_MATCHES_PER_FILE = 6;
 const MAX_TOTAL_MATCHES = 40;
@@ -13,8 +13,16 @@ type SearchFileResult = {
   filePath: string;
   lineMatches: SearchLineMatch[];
 };
+type SearchFileSource = readonly [filePath: string, fileContent: string];
+type WritingsContentState =
+  | { status: "idle" }
+  | { status: "ready"; files: SearchFileSource[] }
+  | { status: "error" };
 
-function findMatchingFiles(searchQuery: string): SearchFileResult[] {
+function findMatchingFiles(
+  searchQuery: string,
+  fileSources: readonly SearchFileSource[],
+): SearchFileResult[] {
   const normalizedSearchTerm = searchQuery.trim().toLowerCase();
   if (!normalizedSearchTerm) {
     return [];
@@ -23,7 +31,7 @@ function findMatchingFiles(searchQuery: string): SearchFileResult[] {
   const fileResults: SearchFileResult[] = [];
   let remainingMatchBudget = MAX_TOTAL_MATCHES;
 
-  for (const [filePath, fileContent] of Object.entries(fileContentsByPath)) {
+  for (const [filePath, fileContent] of fileSources) {
     const lineMatches: SearchLineMatch[] = [];
 
     for (const [lineIndex, lineText] of fileContent.split("\n").entries()) {
@@ -84,7 +92,6 @@ export function SearchPanel({
   onOpenFile,
   onHidePanel,
   searchInputRef,
-  isHidden = false,
 }: {
   panelWidth: number;
   searchQuery: string;
@@ -92,12 +99,41 @@ export function SearchPanel({
   onOpenFile: (filePath: string) => void;
   onHidePanel: () => void;
   searchInputRef: RefObject<HTMLInputElement | null>;
-  isHidden?: boolean;
 }) {
-  const fileResults = useMemo(
-    () => findMatchingFiles(searchQuery),
-    [searchQuery],
+  const [writingsContent, setWritingsContent] = useState<WritingsContentState>({
+    status: "idle",
+  });
+
+  useEffect(() => {
+    const abortController = new AbortController();
+
+    loadWritingsContent(abortController.signal)
+      .then((files) => {
+        if (!abortController.signal.aborted) {
+          setWritingsContent({ status: "ready", files });
+        }
+      })
+      .catch(() => {
+        if (!abortController.signal.aborted) {
+          setWritingsContent({ status: "error" });
+        }
+      });
+
+    return () => abortController.abort();
+  }, []);
+
+  const fileSources = useMemo<SearchFileSource[]>(
+    () => [
+      ...Object.entries(fileContentsByPath),
+      ...(writingsContent.status === "ready" ? writingsContent.files : []),
+    ],
+    [writingsContent],
   );
+  const fileResults = useMemo(
+    () => findMatchingFiles(searchQuery, fileSources),
+    [searchQuery, fileSources],
+  );
+  const isSearchingWritings = writingsContent.status === "idle";
   const totalMatchCount = fileResults.reduce(
     (matchCount, fileResult) => matchCount + fileResult.lineMatches.length,
     0,
@@ -107,10 +143,7 @@ export function SearchPanel({
     <aside
       aria-label="Search"
       style={{ width: panelWidth }}
-      className={cn(
-        "flex min-w-0 shrink-0 flex-col bg-panel",
-        isHidden && "hidden",
-      )}
+      className="flex min-w-0 shrink-0 flex-col bg-panel"
     >
       <div className="flex h-[35px] items-center justify-between px-3">
         <span className="text-[11px] tracking-[0.08em] text-text">SEARCH</span>
@@ -132,6 +165,7 @@ export function SearchPanel({
           <input
             ref={searchInputRef}
             value={searchQuery}
+            autoFocus
             onChange={(changeEvent) =>
               onSearchQueryChange(changeEvent.target.value)
             }
@@ -162,49 +196,63 @@ export function SearchPanel({
           <p className="px-3 py-2 text-[11px] leading-relaxed text-faint">
             Search every file. Ctrl+F or ⌘K.
           </p>
-        ) : totalMatchCount === 0 ? (
-          <p className="px-3 py-2 text-[11px] text-faint">
-            No results for “{searchQuery.trim()}”.
-          </p>
         ) : (
-          <ul>
-            {fileResults.map((fileResult) => (
-              <li key={fileResult.filePath}>
-                <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] text-dim">
-                  <FileTypeIcon
-                    filePath={fileResult.filePath}
-                    className="size-3.5"
-                  />
-                  <span className="truncate">{fileResult.filePath}</span>
-                  <span className="ml-auto text-faint">
-                    {fileResult.lineMatches.length}
-                  </span>
-                </div>
-                <ul>
-                  {fileResult.lineMatches.map((lineMatch) => (
-                    <li key={lineMatch.lineNumber}>
-                      <button
-                        type="button"
-                        onClick={() => onOpenFile(fileResult.filePath)}
-                        aria-label={`${fileResult.filePath} line ${lineMatch.lineNumber}`}
-                        className="flex w-full items-start gap-2 px-2 py-0.5 text-left text-[11px] text-dim hover:bg-accent hover:text-text"
-                      >
-                        <span className="w-6 shrink-0 text-right text-faint">
-                          {lineMatch.lineNumber}
-                        </span>
-                        <span className="min-w-0 truncate font-mono">
-                          {highlightSearchMatches(
-                            lineMatch.lineText,
-                            searchQuery,
-                          )}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
+          <>
+            {isSearchingWritings ? (
+              <p role="status" className="px-3 py-2 text-[11px] text-faint">
+                Searching writings…
+              </p>
+            ) : null}
+            {writingsContent.status === "error" ? (
+              <p className="px-3 py-2 text-[11px] text-faint">
+                Writings search unavailable.
+              </p>
+            ) : null}
+            {totalMatchCount === 0 ? (
+              <p className="px-3 py-2 text-[11px] text-faint">
+                No results for “{searchQuery.trim()}”.
+              </p>
+            ) : (
+              <ul>
+                {fileResults.map((fileResult) => (
+                  <li key={fileResult.filePath}>
+                    <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] text-dim">
+                      <FileTypeIcon
+                        filePath={fileResult.filePath}
+                        className="size-3.5"
+                      />
+                      <span className="truncate">{fileResult.filePath}</span>
+                      <span className="ml-auto text-faint">
+                        {fileResult.lineMatches.length}
+                      </span>
+                    </div>
+                    <ul>
+                      {fileResult.lineMatches.map((lineMatch) => (
+                        <li key={lineMatch.lineNumber}>
+                          <button
+                            type="button"
+                            onClick={() => onOpenFile(fileResult.filePath)}
+                            aria-label={`${fileResult.filePath} line ${lineMatch.lineNumber}`}
+                            className="flex w-full items-start gap-2 px-2 py-0.5 text-left text-[11px] text-dim hover:bg-accent hover:text-text"
+                          >
+                            <span className="w-6 shrink-0 text-right text-faint">
+                              {lineMatch.lineNumber}
+                            </span>
+                            <span className="min-w-0 truncate font-mono">
+                              {highlightSearchMatches(
+                                lineMatch.lineText,
+                                searchQuery,
+                              )}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
       </div>
     </aside>

@@ -31,6 +31,7 @@ type TreeSortMode =
 
 type TreeContextProps = {
   selectedId: string | undefined
+  onExpand?: (id: string) => void
   expandedItems: string[] | undefined
   indicator: boolean
   handleExpand: (id: string) => void
@@ -156,6 +157,7 @@ type TreeViewProps = {
   initialSelectedId?: string
   selectedId?: string
   onSelect?: (id: string) => void
+  onExpand?: (id: string) => void
   indicator?: boolean
   elements?: TreeViewElement[]
   initialExpandedItems?: string[]
@@ -175,6 +177,7 @@ const Tree = forwardRef<HTMLDivElement, TreeViewProps>(
       initialSelectedId,
       selectedId: controlledSelectedId,
       onSelect,
+      onExpand,
       initialExpandedItems,
       children,
       indicator = true,
@@ -267,6 +270,7 @@ const Tree = forwardRef<HTMLDivElement, TreeViewProps>(
           selectedId,
           expandedItems,
           handleExpand,
+          onExpand,
           selectItem,
           handleSelect,
           setExpandedItems,
@@ -347,6 +351,7 @@ const Folder = forwardRef<
     const {
       direction,
       handleExpand,
+      onExpand,
       expandedItems,
       indicator,
       selectedId,
@@ -375,6 +380,9 @@ const Folder = forwardRef<
           disabled={!isSelectable}
           onClick={() => {
             selectItem(value)
+            if (!isExpanded) {
+              onExpand?.(value)
+            }
             handleExpand(value)
           }}
         >

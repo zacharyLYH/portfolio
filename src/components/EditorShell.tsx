@@ -9,20 +9,44 @@ import {
 import { Files, Home, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { portfolioPaths } from "@/data/content";
+import {
+  readWorkspaceRoute,
+  routeForFilePath,
+  writeWorkspaceRoute,
+} from "@/lib/routes";
+import { isWritingPath } from "@/lib/writings-path";
 import { displayLanguage, fileNameOf } from "@/lib/file-type";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { cn } from "@/lib/utils";
 import { Explorer } from "./Explorer";
 import { FileTypeIcon } from "./FileTypeIcon";
 import { Resizer } from "./Resizer";
-import { SearchPanel } from "./SearchPanel";
 import { StatusBar } from "./StatusBar";
 import { Welcome } from "./Welcome";
 
 const WELCOME_FILE_PATH = portfolioPaths.readme;
 
+function readInitialWorkspaceState(): {
+  openFilePaths: string[];
+  activeFilePath: string;
+} {
+  const route = readWorkspaceRoute();
+  const filePath =
+    route && route.kind !== "welcome" ? route.filePath : WELCOME_FILE_PATH;
+
+  return { openFilePaths: [filePath], activeFilePath: filePath };
+}
+
 const FileView = lazy(() =>
   import("./FileView").then((module) => ({ default: module.FileView })),
+);
+
+const WritingView = lazy(() =>
+  import("./WritingView").then((module) => ({ default: module.WritingView })),
+);
+
+const SearchPanel = lazy(() =>
+  import("./SearchPanel").then((module) => ({ default: module.SearchPanel })),
 );
 
 const TerminalPanel = lazy(() => import("./TerminalPanel"));
@@ -180,11 +204,12 @@ function EmptyEditor({ onOpenWelcome }: { onOpenWelcome: () => void }) {
 }
 
 export function EditorShell() {
-  const [openFilePaths, setOpenFilePaths] = useState<string[]>([
-    WELCOME_FILE_PATH,
-  ]);
+  const [initialWorkspaceState] = useState(() => readInitialWorkspaceState());
+  const [openFilePaths, setOpenFilePaths] = useState<string[]>(
+    initialWorkspaceState.openFilePaths,
+  );
   const [activeFilePath, setActiveFilePath] = useState<string | null>(
-    WELCOME_FILE_PATH,
+    initialWorkspaceState.activeFilePath,
   );
   const [isExplorerPanelOpen, setIsExplorerPanelOpen] = useState(true);
   const [visibleSidebarPanel, setVisibleSidebarPanel] = useState<
@@ -226,6 +251,33 @@ export function EditorShell() {
     return () => window.removeEventListener("keydown", handleFindShortcut);
   }, [openSearchPanel]);
 
+  useEffect(() => {
+    if (!readWorkspaceRoute()) {
+      writeWorkspaceRoute("/", "replace");
+    }
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const route = readWorkspaceRoute();
+      const filePath =
+        route && route.kind !== "welcome" ? route.filePath : WELCOME_FILE_PATH;
+
+      if (!route) {
+        writeWorkspaceRoute("/", "replace");
+      }
+
+      setOpenFilePaths((currentFilePaths) =>
+        currentFilePaths.includes(filePath)
+          ? currentFilePaths
+          : [...currentFilePaths, filePath],
+      );
+      setActiveFilePath(filePath);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
   const openFile = (filePath: string) => {
     setOpenFilePaths((currentFilePaths) =>
       currentFilePaths.includes(filePath)
@@ -233,6 +285,9 @@ export function EditorShell() {
         : [...currentFilePaths, filePath],
     );
     setActiveFilePath(filePath);
+    if (filePath !== activeFilePath) {
+      writeWorkspaceRoute(routeForFilePath(filePath));
+    }
   };
 
   const openWelcomeScreen = () => openFile(WELCOME_FILE_PATH);
@@ -245,13 +300,19 @@ export function EditorShell() {
     const remainingFilePaths = openFilePaths.filter(
       (openFilePath) => openFilePath !== filePath,
     );
+    const nextActiveFilePath =
+      filePath === activeFilePath
+        ? (remainingFilePaths[closedTabIndex] ??
+          remainingFilePaths[closedTabIndex - 1] ??
+          null)
+        : activeFilePath;
+
     setOpenFilePaths(remainingFilePaths);
     if (filePath === activeFilePath) {
-      setActiveFilePath(
-        remainingFilePaths[closedTabIndex] ??
-          remainingFilePaths[closedTabIndex - 1] ??
-          null,
-      );
+      setActiveFilePath(nextActiveFilePath);
+    }
+    if (nextActiveFilePath !== activeFilePath) {
+      writeWorkspaceRoute(routeForFilePath(nextActiveFilePath), "replace");
     }
   };
 
@@ -282,15 +343,26 @@ export function EditorShell() {
           }}
           onOpenWelcomeScreen={openWelcomeScreen}
         />
-        <SearchPanel
-          panelWidth={explorerPanelWidth}
-          searchQuery={fileSearchQuery}
-          onSearchQueryChange={setFileSearchQuery}
-          onOpenFile={openFile}
-          onHidePanel={() => setIsExplorerPanelOpen(false)}
-          searchInputRef={searchInputRef}
-          isHidden={!isExplorerPanelOpen || visibleSidebarPanel !== "search"}
-        />
+        {isExplorerPanelOpen && visibleSidebarPanel === "search" ? (
+          <Suspense
+            fallback={
+              <aside
+                aria-hidden="true"
+                style={{ width: explorerPanelWidth }}
+                className="shrink-0 bg-panel"
+              />
+            }
+          >
+            <SearchPanel
+              panelWidth={explorerPanelWidth}
+              searchQuery={fileSearchQuery}
+              onSearchQueryChange={setFileSearchQuery}
+              onOpenFile={openFile}
+              onHidePanel={() => setIsExplorerPanelOpen(false)}
+              searchInputRef={searchInputRef}
+            />
+          </Suspense>
+        ) : null}
         <Explorer
           panelWidth={explorerPanelWidth}
           activeFilePath={activeFilePath ?? ""}
@@ -325,6 +397,10 @@ export function EditorShell() {
             <EmptyEditor onOpenWelcome={openWelcomeScreen} />
           ) : activeFilePath === WELCOME_FILE_PATH ? (
             <Welcome onOpenFile={openFile} />
+          ) : isWritingPath(activeFilePath) ? (
+            <Suspense fallback={<div className="min-h-0 flex-1 bg-shell" />}>
+              <WritingView key={activeFilePath} filePath={activeFilePath} />
+            </Suspense>
           ) : (
             <Suspense fallback={<div className="min-h-0 flex-1 bg-shell" />}>
               <FileView filePath={activeFilePath} />
