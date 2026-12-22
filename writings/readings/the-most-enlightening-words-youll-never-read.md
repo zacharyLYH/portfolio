@@ -20,9 +20,9 @@ If something you learn doesn't extend your worldview, you haven't learned anythi
 
 Gurwinder also explores LLMs and human cognition, but those details support his core thesis, so I've left them out of this write-up. **I recommend reading the full article for those.**
 
-Taken individually, these points feel like common sense. Before reading Gurwinder's work, I was already trying to learn things that extend my understanding. Of course, anything unfamiliar surprises me; that's trivial. When choosing non-fiction, I spend time researching a book's depth and breadth before deciding to learn from it, because understanding builds on existing knowledge.
+Taken individually, these points feel like common sense. Infact, as a rule of thumb, I try to learn things that **extend** my understanding, not really totally greenfield things. Of course, anything unfamiliar surprises me; that's trivial. When choosing non-fiction, I spend time researching a book's depth and breadth before deciding to learn from it, because understanding builds on existing knowledge.
 
-I also tend to avoid topics I can't intuit, like quantum physics and quantum computing. I've read a lot about superposition, qubits, and the like, but I still don't intuit them nor can I visualize them making the things I already understand work. Maybe people who do understand them come at them through mathematics. I'm not a math person, so I don't. **Knowing what you can and can't learn is a kind of maturity, too.**
+Typically, I also tend to avoid topics I can't intuit, like quantum physics and quantum computing. I've read a lot about superposition, qubits, and the like, but I still don't intuit them nor can I visualize them making the things I already understand work. Maybe people who do understand them come at them through mathematics. I'm not a math person, so I don't. **Knowing what you can and can't learn is a kind of maturity, too.**
 
 ## A cautionary note
 
